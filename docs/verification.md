@@ -1,6 +1,8 @@
 # Submission verification
 
-Visualization revision verified November 3, 2026.
+The [December 7 feedback review](feedback_review.md) covers the current notebook, seven figures, sensitivity tables, report, and submission package. The checks below document earlier revisions.
+
+## November 3 visualization revision
 
 - **14 edge-case tests passed**: the original ten analysis tests plus display-only water subtraction, prevention of eligible-tract loss, empty/small usage groups, and daily calendar denominators with unmatched starts excluded.
 - **15 numerical and spatial checks passed**, including trip exclusions, station assignments, eligible denominators, and station/tract/borough/day departure totals.

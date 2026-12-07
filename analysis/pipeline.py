@@ -13,7 +13,8 @@ from .download_data import checksum
 from .trips import aggregate_trips
 from .geography import load_tracts, locate_stations, locate_coordinate_starts
 from .metrics import calculate_metrics, validate_results
-from .visualize import create_figures
+from .visualize import create_figures, load_display_geography
+from .feedback import feedback_tables
 
 
 def write_csv(frame, name):
@@ -89,9 +90,16 @@ def run(make_report=True, chunk_size=200_000):
     write_csv(daily.loc[daily.GEOID.notna()].groupby(["borough", "date", "member_casual"], as_index=False).departures.sum(), "daily_borough_departures.csv")
     (PROCESSED / "validation.json").write_text(json.dumps(validation, indent=2, allow_nan=False) + "\n")
     write_cleaning_notes(ledger, validation)
-    create_figures(tracts, stations, daily, comparisons, correlations)
+    land, water = load_display_geography(tracts)
+    tables = feedback_tables(tracts, land, stations, daily, trips["missingness"], trips["window_presence"],
+                             comparisons, correlations, boroughs)
+    for name, table in tables.items():
+        write_csv(table, name + ".csv")
+    create_figures(tracts, stations, daily, comparisons, correlations, geography=(land, water))
     from .verify_figures import verify
     verify()
+    from .verify_feedback import verify_feedback
+    verify_feedback(land)
     from .findings import write_findings
     write_findings()
     if make_report:

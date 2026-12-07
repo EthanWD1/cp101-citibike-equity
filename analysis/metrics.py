@@ -39,6 +39,11 @@ def calculate_metrics(tracts, stations, station_daily, ledger):
                            affected=int((tracts.eligible & tracts[variable].isna()).sum()),
                            after=int((tracts.eligible & tracts[variable].notna()).sum()), action="exclude_from_comparison",
                            reason="Unavailable grouping variable; retain tract for map and other comparisons"))
+    return tracts, daily, thresholds, *summarize_tracts(tracts)
+
+
+def summarize_tracts(tracts):
+    """Use the already assigned citywide groups, even for restricted samples."""
     comparisons, correlations, boroughs = [], [], []
     for scope in SCOPES:
         all_area = tracts if scope == "NYC" else tracts.loc[tracts.borough.eq(scope)]
@@ -74,7 +79,7 @@ def calculate_metrics(tracts, stations, station_daily, ledger):
                 correlations.append({"scope": scope, "variable": variable, "metric": metric, "tracts": len(pairs),
                                      "spearman_rho": float(spearmanr(pairs[variable], pairs[metric]).statistic) if valid else np.nan,
                                      "status": "descriptive" if valid else "not applicable: insufficient or constant values"})
-    return tracts, daily, thresholds, pd.DataFrame(comparisons), pd.DataFrame(correlations), pd.DataFrame(boroughs)
+    return pd.DataFrame(comparisons), pd.DataFrame(correlations), pd.DataFrame(boroughs)
 
 
 def validate_results(trips, tracts, stations, daily, coordinate_only):

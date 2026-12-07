@@ -1,0 +1,97 @@
+sample,scope,variable,quartile,tracts,served_tracts,departures_per_station_median
+baseline,NYC,income,Q1,550,261,496
+baseline,NYC,income,Q2,550,173,623
+baseline,NYC,income,Q3,549,160,1097.75
+baseline,NYC,income,Q4,550,290,4067.5
+baseline,NYC,no_vehicle_share,Q1,558,25,286.5
+baseline,NYC,no_vehicle_share,Q2,558,129,723
+baseline,NYC,no_vehicle_share,Q3,557,306,1034.75
+baseline,NYC,no_vehicle_share,Q4,558,436,1820.416667
+baseline,Bronx,income,Q1,223,132,387.8333333
+baseline,Bronx,income,Q2,60,9,336
+baseline,Bronx,income,Q3,41,0,
+baseline,Bronx,income,Q4,15,0,
+baseline,Bronx,no_vehicle_share,Q1,44,0,
+baseline,Bronx,no_vehicle_share,Q2,74,5,274.6666667
+baseline,Bronx,no_vehicle_share,Q3,91,36,321.6666667
+baseline,Bronx,no_vehicle_share,Q4,135,102,426.8333333
+baseline,Brooklyn,income,Q1,173,47,674.3333333
+baseline,Brooklyn,income,Q2,244,65,774
+baseline,Brooklyn,income,Q3,177,71,1409
+baseline,Brooklyn,income,Q4,175,117,2799
+baseline,Brooklyn,no_vehicle_share,Q1,88,4,320.75
+baseline,Brooklyn,no_vehicle_share,Q2,265,59,1198
+baseline,Brooklyn,no_vehicle_share,Q3,280,148,1441
+baseline,Brooklyn,no_vehicle_share,Q4,144,90,1761.166667
+baseline,Manhattan,income,Q1,66,61,1337.666667
+baseline,Manhattan,income,Q2,35,30,1913.5
+baseline,Manhattan,income,Q3,34,28,4335.5
+baseline,Manhattan,income,Q4,163,144,6030.4
+baseline,Manhattan,no_vehicle_share,Q1,0,0,
+baseline,Manhattan,no_vehicle_share,Q2,4,2,5658
+baseline,Manhattan,no_vehicle_share,Q3,54,46,3505.75
+baseline,Manhattan,no_vehicle_share,Q4,243,218,4562.5
+baseline,Queens,income,Q1,74,21,489.3333333
+baseline,Queens,income,Q2,190,69,396
+baseline,Queens,income,Q3,255,61,587.25
+baseline,Queens,income,Q4,156,29,1230.333333
+baseline,Queens,no_vehicle_share,Q1,321,21,286.5
+baseline,Queens,no_vehicle_share,Q2,203,63,463.6666667
+baseline,Queens,no_vehicle_share,Q3,128,76,717.3333333
+baseline,Queens,no_vehicle_share,Q4,35,26,994.75
+baseline,Staten Island,income,Q1,14,0,
+baseline,Staten Island,income,Q2,21,0,
+baseline,Staten Island,income,Q3,42,0,
+baseline,Staten Island,income,Q4,41,0,
+baseline,Staten Island,no_vehicle_share,Q1,105,0,
+baseline,Staten Island,no_vehicle_share,Q2,12,0,
+baseline,Staten Island,no_vehicle_share,Q3,4,0,
+baseline,Staten Island,no_vehicle_share,Q4,1,0,
+both_windows,NYC,income,Q1,550,259,519
+both_windows,NYC,income,Q2,550,172,654.5
+both_windows,NYC,income,Q3,549,157,1152
+both_windows,NYC,income,Q4,550,286,4259
+both_windows,NYC,no_vehicle_share,Q1,558,24,287.5
+both_windows,NYC,no_vehicle_share,Q2,558,127,736
+both_windows,NYC,no_vehicle_share,Q3,557,302,1064.166667
+both_windows,NYC,no_vehicle_share,Q4,558,433,1860
+both_windows,Bronx,income,Q1,223,130,402.75
+both_windows,Bronx,income,Q2,60,9,336
+both_windows,Bronx,income,Q3,41,0,
+both_windows,Bronx,income,Q4,15,0,
+both_windows,Bronx,no_vehicle_share,Q1,44,0,
+both_windows,Bronx,no_vehicle_share,Q2,74,5,274.6666667
+both_windows,Bronx,no_vehicle_share,Q3,91,36,321.6666667
+both_windows,Bronx,no_vehicle_share,Q4,135,100,436.5
+both_windows,Brooklyn,income,Q1,173,47,699.5
+both_windows,Brooklyn,income,Q2,244,64,781.3333333
+both_windows,Brooklyn,income,Q3,177,68,1440.5
+both_windows,Brooklyn,income,Q4,175,115,2940
+both_windows,Brooklyn,no_vehicle_share,Q1,88,3,535.5
+both_windows,Brooklyn,no_vehicle_share,Q2,265,57,1285.166667
+both_windows,Brooklyn,no_vehicle_share,Q3,280,145,1462.333333
+both_windows,Brooklyn,no_vehicle_share,Q4,144,90,1761.166667
+both_windows,Manhattan,income,Q1,66,61,1372
+both_windows,Manhattan,income,Q2,35,30,1913.5
+both_windows,Manhattan,income,Q3,34,28,4354.5
+both_windows,Manhattan,income,Q4,163,142,6104
+both_windows,Manhattan,no_vehicle_share,Q1,0,0,
+both_windows,Manhattan,no_vehicle_share,Q2,4,2,5946.785714
+both_windows,Manhattan,no_vehicle_share,Q3,54,45,3767
+both_windows,Manhattan,no_vehicle_share,Q4,243,217,4906
+both_windows,Queens,income,Q1,74,21,489.3333333
+both_windows,Queens,income,Q2,190,69,398.6666667
+both_windows,Queens,income,Q3,255,61,587.25
+both_windows,Queens,income,Q4,156,29,1230.333333
+both_windows,Queens,no_vehicle_share,Q1,321,21,286.5
+both_windows,Queens,no_vehicle_share,Q2,203,63,463.6666667
+both_windows,Queens,no_vehicle_share,Q3,128,76,803.1666667
+both_windows,Queens,no_vehicle_share,Q4,35,26,1278.833333
+both_windows,Staten Island,income,Q1,14,0,
+both_windows,Staten Island,income,Q2,21,0,
+both_windows,Staten Island,income,Q3,42,0,
+both_windows,Staten Island,income,Q4,41,0,
+both_windows,Staten Island,no_vehicle_share,Q1,105,0,
+both_windows,Staten Island,no_vehicle_share,Q2,12,0,
+both_windows,Staten Island,no_vehicle_share,Q3,4,0,
+both_windows,Staten Island,no_vehicle_share,Q4,1,0,

@@ -166,12 +166,15 @@ def generated_table(report, name):
         report.table(rows,[212,96,132,96])
     elif name == 'boroughs':
         boroughs = pd.read_csv(PROCESSED / 'borough_summary.csv').set_index('scope')
-        rows = [['Borough','Eligible tracts','Zero stations (%)','Median stations / km²','Sept. departures*']]
+        distances = pd.read_csv(PROCESSED / 'boundary_proximity.csv').set_index('scope')
+        rows = [['Borough','Eligible tracts','Zero stations, n (%)','Within 250 m','Within 500 m','Median stations / km²','September departures']]
         for scope in SCOPES[1:]:
-            row = boroughs.loc[scope]
-            rows.append([scope,f'{int(row.eligible_tracts):,}',number(row.zero_station_pct),
-                         number(row.median_stations_per_km2,2),f'{int(row.departures_all_tracts):,}'])
-        report.table(rows,[102,83,111,124,116],font=8.1)
+            row, nearby = boroughs.loc[scope], distances.loc[scope]
+            rows.append([scope, f'{int(row.eligible_tracts):,}',
+                         f'{int(row.zero_station_tracts)} ({row.zero_station_pct:.1f}%)',
+                         int(nearby.within_250m), int(nearby.within_500m),
+                         number(row.median_stations_per_km2, 2), f'{int(row.departures_all_tracts):,}'])
+        report.table(rows, [78, 56, 82, 61, 61, 96, 102], font=8.1)
     else:
         raise ValueError(f'Unknown generated table: {name}')
 

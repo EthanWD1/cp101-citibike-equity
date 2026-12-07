@@ -4,7 +4,7 @@
       "file": "01_station_density_map.png",
       "caption": "Observed coverage varies across the five boroughs; no observed station within a tract does not establish a lack of nearby access.",
       "population": "All NYC tracts shown; density comparisons use eligible residential tracts",
-      "note": "Positive classes: citywide quartiles \u00b7 Water removed for display only \u00b7 EPSG:32618"
+      "note": "Positive classes: citywide quartiles \u00b7 Shorelines: Census Area Hydrography 2024 \u00b7 EPSG:32618"
     },
     {
       "file": "02_density_by_income.png",
@@ -35,6 +35,12 @@
       "caption": "Casual departures averaged more on weekends than weekdays during this month; the chart does not establish why.",
       "population": "All retained departures assigned to NYC stations, including nonresidential tracts",
       "note": "All matched NYC station departures, including nonresidential tracts; k = 1,000"
+    },
+    {
+      "file": "07_correlation_matrix.png",
+      "caption": "The no-vehicle share rises with population density and relates more strongly to stations per km\u00b2 than to stations per resident.",
+      "population": "Eligible tracts with all five measures, including zero-station tracts",
+      "note": "Income in 2024 dollars \u00b7 Area in land km\u00b2"
     }
   ],
   "positive_density_breaks": [
@@ -42,5 +48,5 @@
     12.052392105417002,
     17.18307594680539
   ],
-  "revision": "2026-11-03"
+  "revision": "2026-12-07"
 }

@@ -6,7 +6,7 @@
 - `GEOID`: eleven-character Census tract identifier: state (2) + county (3) + tract (6). NYC state is 36; county codes are 005 (Bronx), 047 (Brooklyn/Kings), 061 (Manhattan/New York), 081 (Queens), and 085 (Staten Island/Richmond).
 - Station source coordinates are longitude/latitude in EPSG:4326. Spatial joins use **EPSG:32618**; distances are meters. The tract GeoPackage retains that projected CRS.
 - The data manifest preserves the provider URLs and SHA-256 checksums. Raw data are unchanged. The trip archive contains six CSVs, read in lexicographic filename order.
-- `tl_2024_36{county}_areawater.zip`: official 2024 Census Area Hydrography for county codes 005, 047, 061, 081, and 085. These polygons are projected to EPSG:32618 and subtracted from a copy of tract geometry for the map only. No station assignments, tract IDs, stored geometries, or analytical attributes change; density still uses original TIGER ALAND. The mask must retain every eligible tract and produce valid geometries.
+- `tl_2024_36{county}_areawater.zip`: official 2024 Census Area Hydrography for county codes 005, 047, 061, 081, and 085. These polygons are projected to EPSG:32618 and subtracted from a copy of tract geometry for the map and the separate boundary-distance sensitivity check. No station assignments, tract IDs, stored geometries, or analytical attributes change; density still uses original TIGER ALAND. The mask must retain every eligible tract and produce valid geometries.
 
 ## ACS fields
 
@@ -18,7 +18,7 @@
 | `population`, `population_moe` | B01003_E001 / B01003_M001 | Total population; 90% margin of error, people |
 | `no_vehicle_share` | B08201_E002 / B08201_E001 | Fraction from 0 to 1; figures express it as a percentage |
 
-Every estimate and MOE has a `_raw` string and `_annotation` field. Negative ACS sentinel values and nonnumeric suppression tokens are unavailable, not zero. Upper/lower income category codes (250001/2499, or explicit +/- labels) are represented at $250,000/$2,500 and flagged as censored; they are not treated as exact medians. `income_imprecise` flags a reported MOE greater than 50% of the estimate, an analyst-selected screening rule that does not exclude a tract. Missing MOEs do not imply precision. No error bars or significance claims are derived from the retained MOEs.
+Every estimate and MOE has a `_raw` string and `_annotation` field. Negative ACS sentinel values and nonnumeric suppression tokens are unavailable, not zero. Upper/lower income category codes (250001/2499, or explicit +/- labels) are represented at $250,000/$2,500 and flagged as censored; they are not treated as exact medians. `income_imprecise` flags a reported MOE greater than 50% of the estimate, an analyst-selected screening rule used only in the restricted income comparison. Missing MOEs do not imply precision. No error bars or significance claims are derived from the retained MOEs.
 
 Official definitions: [ACS table shells](https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/documentation/ACS20245YR_Table_Shells.txt), [B19013](https://api.census.gov/data/2024/acs/acs5/groups/B19013.html), [B08201](https://api.census.gov/data/2024/acs/acs5/groups/B08201.html), [B01003](https://api.census.gov/data/2024/acs/acs5/groups/B01003.html), and [ACS technical documentation](https://www.census.gov/programs-surveys/acs/technical-documentation/code-lists.html).
 
@@ -60,4 +60,19 @@ The thresholds in `validation.json` are numerical; no borough-specific recutting
 
 No observed station is not proof of no service, and low within-tract density is not a walking-access measure. Stations across tract boundaries may be nearby. One month does not measure annual demand or continuous operation. A missing destination does not invalidate a departure; a missing start coordinate can be recovered through a valid station ID's other observations. The station inventory is therefore an observation-based reconstruction, not an official operating inventory or dock-capacity measure.
 
-ACS describes 2020–2024 households, not September 2025 riders. Visitors and commuters can use stations. Income, vehicle access, jobs, land use, transit, and cycling infrastructure can be related to station placement and activity; within-borough comparisons do not control for these factors. Coordinate uncertainty, partial-month exposure, ACS uncertainty, and tract boundary choices remain subjects for the final-project sensitivity analysis.
+ACS describes 2020–2024 households, not September 2025 riders. Visitors and commuters can use stations. Income, vehicle access, jobs, land use, transit, and cycling infrastructure can be related to station placement and activity; within-borough comparisons do not control for these factors. The December checks quantify boundary effects, high income MOEs, and partial-month activity. Street routing, actual station uptime, and the uncertainty of estimates without numeric MOEs remain open.
+
+## Feedback analysis outputs
+
+All tables below are generated from the baseline. The land mask is also used for proximity. Original station assignments and TIGER land-area denominators remain the basis of the baseline analysis.
+
+| Processed CSV | Unit and interpretation |
+|---|---|
+| `endpoint_missing_rates` | Start date × category, plus pooled monthly rows. Each percentage divides missing IDs by all retained trips in that row, including starts with missing IDs. |
+| `income_availability` | Eligible tracts by borough and NYC. Unavailable MOE includes cases without income. The separate available-income/unavailable-MOE count identifies estimates retained in both income comparisons. |
+| `correlation_sample`, `correlation_matrix` | One row per complete eligible GEOID and one row per matrix variable, respectively. Residents/km² uses ACS population divided by TIGER land km². Spearman ranks use average ranks for ties, including observed zeros and capped incomes. |
+| `boundary_nearest_station`, `boundary_proximity` | One row per eligible zero-station tract with nearest assigned NYC station ID and shortest metric distance from any tract land point. Equal-distance ties use ascending station ID. Borough counts use the tract’s borough, allow stations across borough lines, and divide by all its eligible zero-station tracts. Both radii are inclusive and nested. |
+| `income_sensitivity_groups`, `income_sensitivity_correlations` | Baseline and excluding numeric income MOE above half the estimate. Original citywide quartile labels and censored-income coding persist. Coverage includes zero-station tracts. Usage includes served tracts only. Correlations show their own valid-pair counts. |
+| `window_station_activity`, `window_tract_usage` | First/last-week presence and all-month departures for every assigned NYC station. On retained September-start trips, any identified start or end in September 1–7 or 24–30 counts on its own local event date. A missing/unparseable endpoint time supplies no window evidence. A station seen only at arrivals can qualify with zero departures. Each tract’s restricted usage divides qualifying stations’ monthly departures by their count, leaving zero denominators undefined. |
+| `window_summary`, `window_usage_groups`, `window_usage_correlations` | Compare baseline and two-window stations by geography and original demographic groups. The summary separates all NYC tracts from eligible residential tracts. The group table distinguishes eligible tracts from those with defined usage. |
+| `feedback_verification.json` | Reconciliation of the feedback tables against tract and station observations, including direct buffer predicates and independent pairwise rank checks. |

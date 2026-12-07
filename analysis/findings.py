@@ -48,4 +48,45 @@ def write_findings():
     findings_md = ("# Early results\n\n" + coverage + "\n\n" + associations + "\n\n" + usage + "\n\n" + limitations + "\n\n"
                    + f"All {len(validation['checks'])} numerical/spatial reconciliation checks passed. NYC station departures total {counts['nyc_station_departures']:,}; "
                    + f"{counts['nonresidential_nyc_departures']:,} occur in tracts excluded from residential comparisons and remain included in daily activity.\n")
-    Path("docs/early_results.md").write_text(findings_md)
+    Path("docs/early_results.md").write_text(findings_md + "\n## Feedback follow-up\n\n" + "\n\n".join(feedback_findings()) + "\n")
+
+
+def feedback_findings():
+    def read(name):
+        return pd.read_csv(PROCESSED / (name + ".csv"))
+
+    rates = read("endpoint_missing_rates")
+    month = rates.loc[rates.date.eq("month")].set_index("member_casual")
+    daily = rates.loc[rates.date.ne("month")].pivot(index="date", columns="member_casual", values="missing_end_pct")
+    first = " ".join(
+        f"{kind.capitalize()} trips had {row.missing_start_id:,} missing start IDs ({row.missing_start_pct:.3f}%) "
+        f"and {row.missing_end_id:,} missing destination IDs ({row.missing_end_pct:.3f}%) among {row.retained_starts:,} starts."
+        for kind, row in month.drop(index="all").iterrows())
+    b = read("boundary_proximity").set_index("scope").loc["NYC"]
+    m = read("correlation_matrix").set_index("variable")
+    i = read("income_sensitivity_correlations").query("scope == 'NYC' and metric == 'stations_per_km2'").set_index("sample")
+    w = read("window_summary").query("scope == 'NYC'").set_index("sample")
+    both = w.loc["both_windows"]
+    return [
+        first + f" Casual trips had a higher missing-destination rate on {daily.casual.gt(daily.member).sum()} of {len(daily)} days. "
+        "Identified start stations still contribute departures. Arrival counts would disproportionately undercount casual trips, "
+        "and a station without any identifiable endpoint could be absent from observed coverage.",
+        f"Among {int(m.tracts.iloc[0]):,} complete tracts, the no-vehicle share correlates with residents/km² "
+        f"(ρ = {m.loc['no_vehicle_share','residents_per_km2']:.2f}). Its correlation with stations/km² is "
+        f"{m.loc['no_vehicle_share','stations_per_km2']:.2f}, falling to {m.loc['no_vehicle_share','stations_per_10000']:.2f} "
+        "for stations per 10,000 residents. Land area appears in both per-km² rates, so small land areas can raise both. "
+        "The matrix describes associations and cannot isolate the effect of population density.",
+        f"Of {int(b.zero_station_tracts):,} eligible zero-station tracts, {int(b.within_250m)} ({b.within_250m_pct:.1f}%) "
+        f"are within 250 m and {int(b.within_500m)} ({b.within_500m_pct:.1f}%) within 500 m. "
+        "These are shortest distances from any point on tract land to a station. Homes may be farther away, "
+        "and streets and water crossings constrain the routes people can take.",
+        f"Removing high-MOE incomes changes the citywide income–density correlation from {i.loc['baseline','spearman_rho']:.2f} "
+        f"(n = {i.loc['baseline','tracts']:,}) to {i.loc['exclude_high_moe','spearman_rho']:.2f} "
+        f"(n = {i.loc['exclude_high_moe','tracts']:,}). The association remains weak. Original quartile memberships are fixed. "
+        "The 13 usable income estimates without a numeric MOE are retained and their precision is unknown.",
+        f"Requiring a station in both observation windows retains {int(both.observed_stations_all_tracts):,} NYC stations "
+        f"and {int(both.departures_all_tracts):,} of their September departures. In eligible tracts, the median shifts from "
+        f"{w.loc['baseline','median_departures_per_station']:,.1f} to {both.median_departures_per_station:,.0f} departures per station. "
+        "The ordering of the four citywide usage medians holds for both income and vehicle availability. "
+        "A station could have been out of service between the two observations."
+    ]
