@@ -4,13 +4,14 @@
 
 How did observed Citi Bike station density and usage vary with median household income and the share of households without a vehicle across New York City census tracts in September 2025, citywide and within each borough?
 
-This repository contains the midterm analysis, a three-page report, an executed notebook, one map, and five charts. It processes the **complete September archive**, including all six CSVs. Findings describe associations between tract characteristics and observed stations/activity; they do not identify riders' household characteristics or estimate causal effects.
+This repository contains the midterm analysis, a three-page report, an executed notebook, one map, and six charts. It processes the **complete September archive**, including all six CSVs. Findings describe associations between tract characteristics and observed stations/activity; they do not identify riders' household characteristics or estimate causal effects.
 
 ## Read the deliverables
 
 - [Midterm report](Group_PAIR_midterm.pdf)
 - [Executed analysis notebook](notebooks/midterm_analysis.ipynb)
 - [Early findings](docs/early_results.md)
+- [Reviewer feedback, measured results, and verification](docs/feedback_review.md)
 - [Cleaning counts and validation](docs/cleaning_audit.md)
 - [Submission verification](docs/verification.md)
 - [Data definitions and methodological decisions](docs/data_dictionary.md)
@@ -36,7 +37,7 @@ python -m analysis.pipeline
 
 The first command downloads the original trip ZIP (1,032,411,368 bytes), New York tract ZIP, three national ACS table files, and five small NYC county water ZIPs. It records URLs, UTC retrieval timestamps, sizes, and SHA-256 checksums in `data/raw/sources.json`. Rerunning verifies existing sources instead of downloading them again. A changed checksum is an error that must be investigated.
 
-The second command verifies inputs, processes all trips in chunks, regenerates processed data, makes all six figures, and builds the PDF from the editable Markdown report. **It does not need internet access.** The Gradescope ZIP already includes all raw inputs, so skip acquisition when running that copy. Allow about 5 GB free disk space for inputs, the SQLite deduplication index, outputs, and packaging. Download time depends on the connection; analysis timing for the tested machine is recorded in `data/processed/validation.json`. Chunk size defaults to 200,000; lower it with `--chunk-size 50000` if necessary.
+The second command verifies inputs, processes all trips in chunks, regenerates processed data, makes all seven figures, and builds the PDF from the editable Markdown report. **It does not need internet access.** The Gradescope ZIP already includes all raw inputs, so skip acquisition when running that copy. Allow about 5 GB free disk space for inputs, the SQLite deduplication index, outputs, and packaging. Download time depends on the connection; analysis timing for the tested machine is recorded in `data/processed/validation.json`. Chunk size defaults to 200,000; lower it with `--chunk-size 50000` if necessary.
 
 For an interactive notebook, select this environment's Python kernel and run **Kernel → Restart & Run All**. The notebook works from the root or `notebooks/`, calls the same reusable functions, and regenerates the analysis rather than depending on stale outputs. To execute it automatically in a new kernel with external network connections disabled:
 
@@ -88,7 +89,7 @@ After checking the PDF, refresh your submission archive:
 | Citi Bike trip histories | September 2025 starts; individual trips; stations assigned spatially to NYC | Tabular CSVs in original ZIP | [System data](https://citibikenyc.com/system-data), [archive](https://s3.amazonaws.com/tripdata/202509-citibike-tripdata.zip), [NYCBS data policy](https://citibikenyc.com/data-sharing-policy) |
 | ACS five-year detailed tables | 2020–2024; NYC census tracts selected from national files | Pipe-delimited text, estimates and margins of error | [Summary file documentation](https://www.census.gov/programs-surveys/acs/data/summary-file.2024.html), [official files](https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/) |
 | TIGER/Line tracts | 2024 New York, filtered to Bronx, Kings, New York, Queens, Richmond counties | Polygon shapefile in ZIP | [Original tract ZIP](https://www2.census.gov/geo/tiger/TIGER2024/TRACT/tl_2024_36_tract.zip) |
-| TIGER/Line Area Hydrography | 2024 water polygons for the five NYC counties; display only | Five polygon shapefile ZIPs, 355 KB total | [Official Area Hydrography directory](https://www2.census.gov/geo/tiger/TIGER2024/AREAWATER/) |
+| TIGER/Line Area Hydrography | 2024 water polygons for the five NYC counties; shoreline map and land-to-station distances | Five polygon shapefile ZIPs, 355 KB total | [Official Area Hydrography directory](https://www2.census.gov/geo/tiger/TIGER2024/AREAWATER/) |
 
 Census-produced data are generally not copyrighted in the United States; see the [Census data policy](https://www2.census.gov/foia/ds_policies/ds027.pdf). Citi Bike data retain their source terms. The original trip archive is included as source material in the noncommercial course submission, not published here as a standalone dataset. Download it from the provider to reproduce a GitHub clone. No rider identification is attempted.
 
@@ -103,21 +104,29 @@ Census-produced data are generally not copyrighted in the United States; see the
 
 Area normalization uses **TIGER ALAND / 1,000,000**, not polygon area including water. Population normalization is stations per 10,000 ACS residents. September usage is departures per observed station, not trips per station-day. Daily totals include NYC stations in both eligible and ineligible tracts; the audit explicitly reconciles that difference.
 
+## December feedback analyses
+
+The pipeline exports daily and monthly missing-ID rates, missing incomes by borough, the common correlation sample, and the three sensitivity checks to `data/processed/`. The [data dictionary](docs/data_dictionary.md) identifies the files and denominators. The [review record](docs/feedback_review.md) connects each comment to its result. A fresh notebook run also verifies these outputs against the baseline tracts, daily departures, and land geometry.
+
+To follow one trip through the code, start with `clean_chunk` in `analysis/trips.py`. It retains a valid September departure even if the destination ID is missing. `locate_stations` in `analysis/geography.py` assigns the start station’s most frequently observed location to one tract. `calculate_metrics` in `analysis/metrics.py` credits that tract with a departure. `analysis/feedback.py` then asks how the comparison changes under each restriction. For example, restricting station activity changes both the departure numerator and the station denominator. The original quartile assignments stay fixed.
+
 ## Reading the figures
 
-The November 3 revision preserves every analytical result and improves the six static figures:
+The December 7 revision keeps the baseline and adds a common-sample correlation matrix.
 
-- **01 — Coverage map:** a display-only shoreline mask removes water from the original tracts. Density colors remain visible without a station-dot overlay; zero stations and ineligible tracts have distinct symbols. Original geometries, station assignments, and land-area denominators remain unchanged. The same positive-density quartile breaks are retained.
-- **02–03 — Density comparisons:** dots show medians and lines show the middle 50% of tracts on a common 0–60 stations/km² scale. Each row gives its no-station percentage and eligible-tract count with the relevant demographic estimate. Intervals describe tract distributions, not confidence intervals. Boroughs use the same exact citywide grouping thresholds; labels round those thresholds for readability.
+- **01 — Coverage map:** a shoreline mask removes water from a copy of the tracts. Density colors remain visible without a station-dot overlay; zero stations and ineligible tracts have distinct symbols. Original geometries, station assignments, and land-area denominators remain unchanged. The same positive-density quartile breaks are retained.
+- **02–03 — Density comparisons:** dots show medians and lines show the middle 50% of tracts on a common 0–25 stations/km² scale (largest plotted upper quartile 21.05). Each row gives its no-station percentage and eligible-tract count with the relevant demographic estimate. Intervals describe tract distributions, not confidence intervals. Boroughs use the same exact citywide grouping thresholds; labels round those thresholds for readability.
 - **04 — Usage comparisons:** two heatmaps show median monthly departures per station and contributing-tract counts. Usage is defined only for tracts with stations. Empty groups stay gray; orange outlines and daggers flag fewer than five tracts as a descriptive caution, without excluding those observations.
 - **05 — Demographic associations:** linear axes retain all points, show zero-density tracts above the border, and distinguish income reported as $250,000+. Spearman rho describes rank association; it does not establish causation.
 - **06 — Daily departures:** direct labels identify member/casual lines, shaded bands identify weekends, and the annotation compares observed casual daily averages.
+
+- **07 — Correlation matrix:** every coefficient uses the same 2,199 eligible tracts with all five measures. Both density measures use TIGER land area. The alternate station rate uses ACS residents.
 
 `visualizations/figure_data.json` records all plotted group summaries, exact cutpoints, sample sizes, daily means, and display-mask checks. `visualizations/verification.json` reconciles these against tract-level observations and published tables. Each PNG includes a takeaway, units, source dates, and a caption; full population definitions also appear in `captions.json`.
 
 ## Organization and submission
 
-`analysis/` contains reusable acquisition, cleaning, spatial, statistical, plotting, report, and verification code. `data/raw/` preserves original inputs; `data/processed/` contains regenerated aggregate tables and the projected tract GeoPackage. `notebooks/` contains the executed notebook; `visualizations/` contains all six PNGs and captions; `docs/` contains the proposal, methods, and editable report text. The report PDF sits at the root as required.
+`analysis/` contains reusable acquisition, cleaning, spatial, statistical, plotting, report, and verification code. `data/raw/` preserves original inputs; `data/processed/` contains regenerated aggregate tables and the projected tract GeoPackage. `notebooks/` contains the executed notebook; `visualizations/` contains all seven PNGs and captions; `docs/` contains the proposal, methods, and editable report text. The report PDF sits at the root as required.
 
 `python -m analysis.package_submission` builds **Group_PAIR_TrackB_midterm.zip**, including raw data and excluding credentials, environments, caches, Git metadata, and the ZIP itself. Files larger than 98 MB are excluded from GitHub. The submission ZIP is a local artifact and is not committed. Upload that ZIP to Gradescope for the group; repository creation does not submit to Gradescope.
 

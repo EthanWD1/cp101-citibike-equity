@@ -1,0 +1,11 @@
+{
+  "published_baseline_totals": true,
+  "missing_counts_and_rate_denominators": true,
+  "income_exclusions_by_borough": true,
+  "matrix_common_sample_and_every_printed_coefficient": true,
+  "land_distances_and_nested_radius_counts": true,
+  "both_windows_matched_stations_and_monthly_departures": true,
+  "both_windows_all_and_eligible_scope_totals": true,
+  "fixed_groups_counts_zero_shares_and_medians": true,
+  "sensitivity_correlations_and_sample_sizes": true
+}

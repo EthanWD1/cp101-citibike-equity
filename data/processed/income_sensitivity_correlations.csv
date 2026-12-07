@@ -1,0 +1,37 @@
+scope,variable,metric,tracts,spearman_rho,status,sample
+NYC,income,stations_per_km2,2199,0.05389631116,descriptive,baseline
+NYC,income,stations_per_10000,2199,0.06865943422,descriptive,baseline
+NYC,income,departures_per_station,884,0.6123845895,descriptive,baseline
+Bronx,income,stations_per_km2,339,-0.5256474334,descriptive,baseline
+Bronx,income,stations_per_10000,339,-0.5103365178,descriptive,baseline
+Bronx,income,departures_per_station,141,-0.2663758403,descriptive,baseline
+Brooklyn,income,stations_per_km2,769,0.2979055885,descriptive,baseline
+Brooklyn,income,stations_per_10000,769,0.3166647964,descriptive,baseline
+Brooklyn,income,departures_per_station,300,0.6048501005,descriptive,baseline
+Manhattan,income,stations_per_km2,298,0.05226786518,descriptive,baseline
+Manhattan,income,stations_per_10000,298,0.08333192229,descriptive,baseline
+Manhattan,income,departures_per_station,263,0.5513323261,descriptive,baseline
+Queens,income,stations_per_km2,675,-0.132315109,descriptive,baseline
+Queens,income,stations_per_10000,675,-0.1134656171,descriptive,baseline
+Queens,income,departures_per_station,180,0.3774745555,descriptive,baseline
+Staten Island,income,stations_per_km2,118,,not applicable: insufficient or constant values,baseline
+Staten Island,income,stations_per_10000,118,,not applicable: insufficient or constant values,baseline
+Staten Island,income,departures_per_station,0,,not applicable: insufficient or constant values,baseline
+NYC,income,stations_per_km2,1927,0.07729342644,descriptive,exclude_high_moe
+NYC,income,stations_per_10000,1927,0.08792366657,descriptive,exclude_high_moe
+NYC,income,departures_per_station,774,0.640362636,descriptive,exclude_high_moe
+Bronx,income,stations_per_km2,285,-0.5337350458,descriptive,exclude_high_moe
+Bronx,income,stations_per_10000,285,-0.5158263276,descriptive,exclude_high_moe
+Bronx,income,departures_per_station,112,-0.1664563166,descriptive,exclude_high_moe
+Brooklyn,income,stations_per_km2,664,0.3501467082,descriptive,exclude_high_moe
+Brooklyn,income,stations_per_10000,664,0.3626226925,descriptive,exclude_high_moe
+Brooklyn,income,departures_per_station,263,0.6570782811,descriptive,exclude_high_moe
+Manhattan,income,stations_per_km2,256,0.0160294379,descriptive,exclude_high_moe
+Manhattan,income,stations_per_10000,256,0.03374961339,descriptive,exclude_high_moe
+Manhattan,income,departures_per_station,227,0.5253211863,descriptive,exclude_high_moe
+Queens,income,stations_per_km2,618,-0.1469167534,descriptive,exclude_high_moe
+Queens,income,stations_per_10000,618,-0.1254009892,descriptive,exclude_high_moe
+Queens,income,departures_per_station,172,0.3786254015,descriptive,exclude_high_moe
+Staten Island,income,stations_per_km2,104,,not applicable: insufficient or constant values,exclude_high_moe
+Staten Island,income,stations_per_10000,104,,not applicable: insufficient or constant values,exclude_high_moe
+Staten Island,income,departures_per_station,0,,not applicable: insufficient or constant values,exclude_high_moe

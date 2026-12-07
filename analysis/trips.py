@@ -72,9 +72,21 @@ def clean_chunk(frame, deduplicator):
             col = f"{side}_{coord}"
             frame[col] = pd.to_numeric(frame[col], errors="coerce")
         frame[f"{side}_coord_valid"] = valid_coordinates(frame[f"{side}_lat"], frame[f"{side}_lng"])
-    frame["end_time_valid"] = pd.to_datetime(frame.ended_at, format="mixed", errors="coerce").notna()
+    ended = pd.to_datetime(frame.ended_at, format="mixed", errors="coerce")
+    frame["end_time_valid"] = ended.notna()
+    frame["event_end_day"] = ended.dt.normalize()
+    frame["event_start_day"] = started.loc[in_period].dt.normalize()
     counts["retained_september"] = len(frame)
     return frame, counts
+
+
+def record_window_presence(frame, side, presence):
+    """Station IDs on retained trips can be located from another valid endpoint."""
+    ids = frame[f"{side}_station_id"]
+    days = frame[f"event_{side}_day"]
+    for window, first, last in [("first", "2025-09-01", "2025-09-07"),
+                                ("last", "2025-09-24", "2025-09-30")]:
+        presence[window].update(ids.loc[ids.ne("") & days.between(first, last)].unique())
 
 
 def aggregate_trips(archive=None, chunk_size=200_000):
@@ -83,6 +95,7 @@ def aggregate_trips(archive=None, chunk_size=200_000):
     cache.mkdir(exist_ok=True)
     dedup = RideDeduplicator(cache / "ride_ids.sqlite")
     totals, endpoints, departures, coordinate_only = Counter(), Counter(), Counter(), Counter()
+    presence = {"first": set(), "last": set()}
     missing_audits, raw_audits, file_audits = [], [], []
     try:
         with ZipFile(archive) as zipped:
@@ -111,6 +124,7 @@ def aggregate_trips(archive=None, chunk_size=200_000):
                         audit["invalid_end_time"] = (~frame.end_time_valid).astype(int)
                         missing_audits.append(audit.groupby(["date", "member_casual"], as_index=False).sum())
                         for side in ["start", "end"]:
+                            record_window_presence(frame, side, presence)
                             valid = frame[f"{side}_station_id"].ne("") & frame[f"{side}_coord_valid"]
                             grouped = frame.loc[valid].groupby([f"{side}_station_id", f"{side}_lat", f"{side}_lng"]).size()
                             endpoints.update(grouped.to_dict())
@@ -142,6 +156,6 @@ def aggregate_trips(archive=None, chunk_size=200_000):
                        "after": before - removed, "action": "exclude", "reason": reason})
         before -= removed
     assert before == totals["retained_september"]
-    return {"totals": dict(totals), "ledger": ledger, "endpoints": endpoint_table,
+    return {"window_presence": presence, "totals": dict(totals), "ledger": ledger, "endpoints": endpoint_table,
             "station_daily": daily_stations, "coordinate_only": coordinate_starts,
             "missingness": missing, "raw_date_audit": raw_audit, "files": pd.DataFrame(file_audits)}

@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 from shapely import difference, union_all
 
+from .feedback import MATRIX_FIELDS, matrix_sample
 from .config import RAW, PROCESSED, FIGURES, CRS, WATER_SOURCES, SCOPES, GROUPS
 
 BOROUGH_COLORS = dict(zip(SCOPES, ["#252525", "#0072B2", "#D69000", "#008B69", "#B85F95", "#777777"]))
@@ -136,7 +137,7 @@ def map_coverage(tracts, land, water):
                    fontsize=10, color="#52636c", linespacing=1.4, va="top")
     caption = "Observed coverage varies across the five boroughs; no observed station within a tract does not establish a lack of nearby access."
     result = save(fig, "01_station_density_map.png", caption,
-                  "Positive classes: citywide quartiles · Water removed for display only · EPSG:32618",
+                  "Positive classes: citywide quartiles · Shorelines: Census Area Hydrography 2024 · EPSG:32618",
                   "All NYC tracts shown; density comparisons use eligible residential tracts")
     return result, cuts.tolist(), {
         "eligible_tracts": int(eligible.sum()), "zero_station_tracts": zero_count, "zero_station_pct": zero_pct,
@@ -162,8 +163,8 @@ def density_chart(comparisons, variable, thresholds):
                 f"NYC: {city.loc['Q1','zero_station_pct']:.1f}% with no station in the lowest group vs. "
                 f"{city.loc['Q4','zero_station_pct']:.1f}% in the highest · All eligible tracts")
     heading(fig, title, subtitle, size=16)
-    grid = fig.add_gridspec(3, 2, left=.045, right=.98, top=.865, bottom=.16, wspace=.16, hspace=.47)
-    labels = quartile_labels(variable, thresholds)
+    grid = fig.add_gridspec(3, 2, left=.045, right=.98, top=.848, bottom=.192, wspace=.16, hspace=.53)
+    labels = [label.split("  ", 1)[1] for label in quartile_labels(variable, thresholds)]
     records = []
     for pos, scope in enumerate(SCOPES):
         sub = grid[pos//2, pos%2].subgridspec(1, 3, width_ratios=[1.35, 2.25, 1.1], wspace=.06)
@@ -172,7 +173,8 @@ def density_chart(comparisons, variable, thresholds):
             item.set_ylim(3.6, -.7)
         label_ax.axis("off")
         number_ax.axis("off")
-        label_ax.set_title(scope, color=BOROUGH_COLORS[scope], fontsize=13, fontweight="bold", pad=13)
+        label_ax.set_title(scope, color=BOROUGH_COLORS[scope], fontsize=13, fontweight="bold", pad=19)
+        label_ax.text(0, -.85, "Household income" if income else "No-vehicle share", fontsize=9, color="#52636c")
         number_ax.text(0, -.85, "No station | n", fontsize=9, color="#52636c")
         block = comparison_block(comparisons, scope, variable)
         for i, (quartile, row) in enumerate(block.iterrows()):
@@ -190,8 +192,8 @@ def density_chart(comparisons, variable, thresholds):
             records.append({"scope":scope,"variable":variable,"quartile":quartile,"tracts":count,
                             "zero_station_pct":float(row.zero_station_pct) if count else None,
                             "p25":lo,"median":med,"p75":hi})
-        ax.set_xlim(0, 60)
-        ax.set_xticks([0, 20, 40, 60])
+        ax.set_xlim(0, 25)
+        ax.set_xticks([0, 5, 10, 15, 20, 25])
         ax.set_yticks([])
         ax.spines["left"].set_visible(False)
         ax.grid(axis="x", color="#dddddd", lw=.6)
@@ -199,7 +201,7 @@ def density_chart(comparisons, variable, thresholds):
         ax.set_xlabel("Stations / km² of land", fontsize=9)
     fig.legend(handles=[Line2D([0],[0],marker="o",lw=0,color=INK,label="Median tract density"),
                         Line2D([0],[0],lw=5,alpha=.45,color=INK,label="Middle 50% of tracts (25th–75th percentiles)")],
-               loc="lower center", bbox_to_anchor=(.5,.095), ncol=2, frameon=False, fontsize=10)
+               loc="lower center", bbox_to_anchor=(.5,.103), ncol=2, frameon=False, fontsize=10)
     caption = ("Income groups show different coverage patterns across boroughs; a zero median means at least half of that group's tracts have no observed station."
                if income else "Tracts with more households without a vehicle generally show greater station coverage citywide, while borough comparisons reveal substantial differences.")
     name = "02_density_by_income.png" if income else "03_density_by_vehicle_access.png"
@@ -368,26 +370,56 @@ def daily_chart(daily):
                 "All retained departures assigned to NYC stations, including nonresidential tracts"), summary
 
 
-def create_figures(tracts, stations, daily, comparisons, correlations):
+def correlation_chart(tracts):
+    sample = matrix_sample(tracts)
+    matrix = sample[MATRIX_FIELDS].corr(method="spearman")
+    labels = ["Median household\nincome", "No-vehicle\nhousehold share", "Residents\nper km²", "Stations\nper km²", "Stations per\n10k residents"]
+    fig = plt.figure(figsize=(9.3, 6.8))
+    heading(fig, "No-vehicle households are more common in denser tracts",
+            f"Spearman rank correlations · Same {len(sample):,} NYC residential tracts in every cell", size=16)
+    ax = fig.add_axes([.23, .25, .58, .58])
+    im = ax.imshow(matrix, cmap="RdBu", vmin=-1, vmax=1, aspect="auto")
+    ax.set_xticks(range(5), labels, fontsize=10)
+    ax.set_yticks(range(5), labels, fontsize=10)
+    ax.tick_params(length=0, pad=6)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    for i, row in enumerate(matrix.to_numpy()):
+        for j, value in enumerate(row):
+            ax.text(j, i, f"{value:.2f}", ha="center", va="center",
+                    color="white" if abs(value) >= .6 else INK, fontsize=12)
+    bar = fig.colorbar(im, cax=fig.add_axes([.85, .27, .023, .54]), ticks=[-1, -.5, 0, .5, 1])
+    bar.ax.set_title("ρ", fontsize=12)
+    fig.text(.52, .14, "−1: opposite ranks     ·     0: no rank association     ·     +1: same ranks",
+             ha="center", fontsize=10)
+    caption = "The no-vehicle share rises with population density and relates more strongly to stations per km² than to stations per resident."
+    meta = save(fig, "07_correlation_matrix.png", caption,
+                "Income in 2024 dollars · Area in land km²",
+                "Eligible tracts with all five measures, including zero-station tracts")
+    return meta, {"variables": MATRIX_FIELDS, "tracts": len(sample), "rho": matrix.to_numpy().tolist()}
+
+
+def create_figures(tracts, stations, daily, comparisons, correlations, geography=None):
     """Shared by the raw-input pipeline and the processed-table preview command."""
     FIGURES.mkdir(parents=True,exist_ok=True)
     plt.rcParams.update({"font.family":"DejaVu Sans","font.size":11,"axes.spines.top":False,
                          "axes.spines.right":False,"axes.titlelocation":"left","text.parse_math":False})
     thresholds = {variable:tracts.loc[tracts.eligible,variable].dropna().quantile([.25,.5,.75]).tolist()
                   for variable in ["income","no_vehicle_share"]}
-    land, water = load_display_geography(tracts)
+    land, water = geography if geography is not None else load_display_geography(tracts)
     map_meta, cuts, map_checks = map_coverage(tracts,land,water)
     income_meta, income_records = density_chart(comparisons,"income",thresholds)
     vehicle_meta, vehicle_records = density_chart(comparisons,"no_vehicle_share",thresholds)
     usage_meta, usage_records = usage_chart(comparisons,thresholds)
     scatter_meta, scatter_records = scatter_chart(tracts,correlations)
     daily_meta, daily_records = daily_chart(daily)
-    figures = [map_meta,income_meta,vehicle_meta,usage_meta,scatter_meta,daily_meta]
+    matrix_meta, matrix_records = correlation_chart(tracts)
+    figures = [map_meta,income_meta,vehicle_meta,usage_meta,scatter_meta,daily_meta,matrix_meta]
     (FIGURES / "captions.json").write_text(json.dumps({"figures":figures,"positive_density_breaks":cuts,
-                                                     "revision":"2026-11-03"},indent=2)+"\n")
+                                                     "revision":"2026-12-07"},indent=2)+"\n")
     (FIGURES / "figure_data.json").write_text(json.dumps({"map":map_checks,"exact_group_thresholds":thresholds,
         "density_groups":income_records+vehicle_records,"usage_groups":usage_records,
-        "scatter_panels":scatter_records,"daily":daily_records},indent=2,allow_nan=False)+"\n")
+        "scatter_panels":scatter_records,"daily":daily_records,"matrix":matrix_records},indent=2,allow_nan=False)+"\n")
     return figures
 
 
@@ -398,7 +430,7 @@ def regenerate_from_processed():
     comparisons = pd.read_csv(PROCESSED / "quartile_comparisons.csv")
     correlations = pd.read_csv(PROCESSED / "spearman_correlations.csv")
     create_figures(tracts,stations,daily,comparisons,correlations)
-    print("Regenerated six figures from processed tables.")
+    print("Regenerated seven figures from processed tables.")
 
 
 if __name__ == "__main__":

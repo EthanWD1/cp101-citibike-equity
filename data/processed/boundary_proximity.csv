@@ -1,0 +1,7 @@
+scope,zero_station_tracts,within_250m,within_250m_pct,within_500m,within_500m_pct
+NYC,1335,181,13.55805243,225,16.85393258
+Bronx,201,33,16.41791045,42,20.89552239
+Brooklyn,476,80,16.80672269,98,20.58823529
+Manhattan,35,35,100,35,100
+Queens,501,33,6.586826347,50,9.98003992
+Staten Island,122,0,0,0,0

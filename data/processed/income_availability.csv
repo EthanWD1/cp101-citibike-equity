@@ -1,0 +1,7 @@
+scope,eligible,missing_income,missing_income_pct,income_available,high_moe,unavailable_moe,income_available_moe_unavailable
+NYC,2231,32,1.434334379,2199,272,45,13
+Bronx,344,5,1.453488372,339,54,5,0
+Brooklyn,777,8,1.02960103,769,105,11,3
+Manhattan,301,3,0.9966777409,298,42,13,10
+Queens,687,12,1.746724891,675,57,12,0
+Staten Island,122,4,3.278688525,118,14,4,0

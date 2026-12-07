@@ -1,0 +1,25 @@
+scope,variable,metric,tracts,spearman_rho,status,sample
+NYC,income,departures_per_station,884,0.6123845895,descriptive,baseline
+NYC,no_vehicle_share,departures_per_station,896,0.3449253114,descriptive,baseline
+Bronx,income,departures_per_station,141,-0.2663758403,descriptive,baseline
+Bronx,no_vehicle_share,departures_per_station,143,0.2918215041,descriptive,baseline
+Brooklyn,income,departures_per_station,300,0.6048501005,descriptive,baseline
+Brooklyn,no_vehicle_share,departures_per_station,301,0.1356256486,descriptive,baseline
+Manhattan,income,departures_per_station,263,0.5513323261,descriptive,baseline
+Manhattan,no_vehicle_share,departures_per_station,266,0.1509061452,descriptive,baseline
+Queens,income,departures_per_station,180,0.3774745555,descriptive,baseline
+Queens,no_vehicle_share,departures_per_station,186,0.4021425897,descriptive,baseline
+Staten Island,income,departures_per_station,0,,not applicable: insufficient or constant values,baseline
+Staten Island,no_vehicle_share,departures_per_station,0,,not applicable: insufficient or constant values,baseline
+NYC,income,departures_per_station,874,0.6251565755,descriptive,both_windows
+NYC,no_vehicle_share,departures_per_station,886,0.3372729792,descriptive,both_windows
+Bronx,income,departures_per_station,139,-0.2733466719,descriptive,both_windows
+Bronx,no_vehicle_share,departures_per_station,141,0.3097682881,descriptive,both_windows
+Brooklyn,income,departures_per_station,294,0.6301595655,descriptive,both_windows
+Brooklyn,no_vehicle_share,departures_per_station,295,0.1013579191,descriptive,both_windows
+Manhattan,income,departures_per_station,261,0.5685887934,descriptive,both_windows
+Manhattan,no_vehicle_share,departures_per_station,264,0.1464475561,descriptive,both_windows
+Queens,income,departures_per_station,180,0.3735533823,descriptive,both_windows
+Queens,no_vehicle_share,departures_per_station,186,0.4259227918,descriptive,both_windows
+Staten Island,income,departures_per_station,0,,not applicable: insufficient or constant values,both_windows
+Staten Island,no_vehicle_share,departures_per_station,0,,not applicable: insufficient or constant values,both_windows
