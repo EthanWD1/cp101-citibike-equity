@@ -115,7 +115,7 @@ def map_coverage(tracts, land, water):
     ax.set_aspect("equal")
     ax.set_axis_off()
     # EPSG:32618 coordinates are meters; the scale is independent of physical image size.
-    x0, y0 = xmin + 2000, ymin + 1500
+    x0, y0 = xmin + 36000, ymin + 1100
     ax.plot([x0, x0+5000], [y0, y0], color=INK, lw=2.5)
     for x in [x0, x0+5000]:
         ax.plot([x, x], [y0-250, y0+250], color=INK, lw=1)
@@ -125,12 +125,12 @@ def map_coverage(tracts, land, water):
     legend_ax = fig.add_axes([.71, .15, .28, .70])
     legend_ax.axis("off")
     handles = [Patch(facecolor="#fbf4df", edgecolor="#b7ad95", label="0 observed stations")]
-    handles += [Patch(facecolor=color, label=f">{bounds[i]:.1f}–{bounds[i+1]:.1f}") for i,color in enumerate(DENSITY_COLORS)]
+    handles += [Patch(facecolor=color, label=(f">0 to {bounds[1]:.1f}" if i == 0 else f"{bounds[i]:.1f}–{bounds[i+1]:.1f}")) for i,color in enumerate(DENSITY_COLORS)]
     handles += [Patch(facecolor="#d9d9d9", hatch="///", edgecolor="#b7b7b7", label="Not eligible"),
                 Patch(facecolor="#e8f2f7", label="Water")]
     legend_ax.legend(handles=handles, loc="upper left", frameon=False, fontsize=11,
                      title="Observed stations\nper km² of land", title_fontsize=12,
-                     labelspacing=.85, handlelength=1.7, borderaxespad=0)
+                     labelspacing=.72, handlelength=1.7, borderaxespad=0)
     legend_ax.text(0, .39, f"{zero_count:,} of {int(eligible.sum()):,}\neligible tracts had\nno observed station.",
                    fontsize=12, fontweight="bold", color=INK, linespacing=1.5, va="top")
     legend_ax.text(0, .20, "Eligible: positive households,\npopulation, and land area.\n\nZero means none observed\nin the month's trip records.",
@@ -163,32 +163,34 @@ def density_chart(comparisons, variable, thresholds):
                 f"NYC: {city.loc['Q1','zero_station_pct']:.1f}% with no station in the lowest group vs. "
                 f"{city.loc['Q4','zero_station_pct']:.1f}% in the highest · All eligible tracts")
     heading(fig, title, subtitle, size=16)
-    grid = fig.add_gridspec(3, 2, left=.045, right=.98, top=.848, bottom=.192, wspace=.16, hspace=.53)
+    grid = fig.add_gridspec(3, 2, left=.045, right=.98, top=.848, bottom=.192, wspace=.12, hspace=.55)
     labels = [label.split("  ", 1)[1] for label in quartile_labels(variable, thresholds)]
     records = []
     for pos, scope in enumerate(SCOPES):
-        sub = grid[pos//2, pos%2].subgridspec(1, 3, width_ratios=[1.35, 2.25, 1.1], wspace=.06)
+        sub = grid[pos//2, pos%2].subgridspec(1, 3, width_ratios=[1.30, 2.10, 1.30], wspace=.06)
         label_ax, ax, number_ax = [fig.add_subplot(sub[0, j]) for j in range(3)]
         for item in [label_ax, ax, number_ax]:
             item.set_ylim(3.6, -.7)
         label_ax.axis("off")
         number_ax.axis("off")
         label_ax.set_title(scope, color=BOROUGH_COLORS[scope], fontsize=13, fontweight="bold", pad=19)
-        label_ax.text(0, -.85, "Household income" if income else "No-vehicle share", fontsize=9, color="#52636c")
-        number_ax.text(0, -.85, "No station | n", fontsize=9, color="#52636c")
+        label_ax.text(0, -.85, "Household income" if income else "No-vehicle share", fontsize=10, color="#52636c")
+        number_ax.text(.58, -.85, "No station", fontsize=10, ha="right", color="#52636c")
+        number_ax.text(1, -.85, "Tracts", fontsize=10, ha="right", color="#52636c")
         block = comparison_block(comparisons, scope, variable)
         for i, (quartile, row) in enumerate(block.iterrows()):
             count = int(row.tracts)
-            label_ax.text(0, i, labels[i], va="center", fontsize=10)
+            label_ax.text(0, i, labels[i], va="center", fontsize=11)
+            number_ax.text(1, i, f"{count:,}", ha="right", va="center", fontsize=11)
             if count:
                 lo, med, hi = [float(row[f"stations_per_km2_{stat}"]) for stat in ["p25", "median", "p75"]]
                 ax.hlines(i, lo, hi, color=BOROUGH_COLORS[scope], lw=5, alpha=.45)
                 ax.plot(med, i, "o", color=BOROUGH_COLORS[scope], ms=7, clip_on=False, zorder=5)
-                number_ax.text(0, i, f"{row.zero_station_pct:.1f}% | {count:,}", va="center", fontsize=10)
+                number_ax.text(.58, i, f"{row.zero_station_pct:.1f}%", ha="right", va="center", fontsize=11)
             else:
                 lo = med = hi = None
                 ax.text(2, i, "No eligible tracts", va="center", fontsize=9, color="#777777")
-                number_ax.text(0, i, "— | 0", va="center", fontsize=10)
+                number_ax.text(.58, i, "—", ha="right", va="center", fontsize=11)
             records.append({"scope":scope,"variable":variable,"quartile":quartile,"tracts":count,
                             "zero_station_pct":float(row.zero_station_pct) if count else None,
                             "p25":lo,"median":med,"p75":hi})
@@ -198,7 +200,7 @@ def density_chart(comparisons, variable, thresholds):
         ax.spines["left"].set_visible(False)
         ax.grid(axis="x", color="#dddddd", lw=.6)
         ax.set_axisbelow(True)
-        ax.set_xlabel("Stations / km² of land", fontsize=9)
+        ax.set_xlabel("Stations / km² of land", fontsize=10)
     fig.legend(handles=[Line2D([0],[0],marker="o",lw=0,color=INK,label="Median tract density"),
                         Line2D([0],[0],lw=5,alpha=.45,color=INK,label="Middle 50% of tracts (25th–75th percentiles)")],
                loc="lower center", bbox_to_anchor=(.5,.103), ncol=2, frameon=False, fontsize=10)
@@ -207,7 +209,7 @@ def density_chart(comparisons, variable, thresholds):
     name = "02_density_by_income.png" if income else "03_density_by_vehicle_access.png"
     return save(fig, name, caption,
                 ("Income: 2024 dollars" if income else "Groups: % of households without a vehicle") +
-                " · Fixed citywide groups; labels rounded · Intervals describe tracts, not uncertainty · n = eligible tracts",
+                " · Fixed citywide groups; labels rounded · Intervals describe tracts, not uncertainty · counts include zero-station tracts",
                 "Eligible residential tracts with the relevant demographic estimate; zero-station tracts included"), records
 
 
@@ -223,7 +225,7 @@ def usage_cells(comparisons, variable):
 
 
 def usage_chart(comparisons, thresholds):
-    fig = plt.figure(figsize=(13, 8))
+    fig = plt.figure(figsize=(13, 8.3))
     heading(fig, "Compare usage only where stations were observed",
             "Median September departures per observed station · n = eligible tracts with stations and a demographic estimate", size=17)
     records = usage_cells(comparisons, "income") + usage_cells(comparisons, "no_vehicle_share")
@@ -244,17 +246,17 @@ def usage_chart(comparisons, thresholds):
         ax.set_xticks(np.arange(-.5,4,1),minor=True)
         ax.set_yticks(np.arange(-.5,6,1),minor=True)
         ax.grid(which="minor",color="white",linewidth=2)
-        ax.tick_params(which="minor",bottom=False,left=False)
+        ax.tick_params(which="minor",bottom=False,left=False,top=False)
         for spine in ax.spines.values():
             spine.set_visible(False)
         for j, record in enumerate(subset):
             row, col = divmod(j, 4)
             n, median = record["served_tracts"], record["median"]
             label = "Not defined\nn = 0" if not n else f"{median:,.0f}\nn = {n:,}" + (" †" if record["small_group"] else "")
-            color = "white" if median is not None and norm(median) > .7 else "#10222b"
+            color = "white" if median is not None and norm(median) > .62 else "#081d2a"
             ax.text(col,row,label,ha="center",va="center",fontsize=11.5,color=color)
             if record["small_group"]:
-                ax.add_patch(Rectangle((col-.48,row-.48),.96,.96,fill=False,edgecolor="#d17a00",lw=2))
+                ax.add_patch(Rectangle((col-.48,row-.48),.96,.96,fill=False,edgecolor="#b45309",lw=2.5))
     fig.text(.14,.188,"† Fewer than 5 contributing tracts: interpret these medians cautiously. Gray cells have no defined usage.",fontsize=10,color=INK)
     cax = fig.add_axes([.28,.137,.51,.018])
     cb = fig.colorbar(im,cax=cax,orientation="horizontal")
@@ -268,21 +270,24 @@ def usage_chart(comparisons, thresholds):
 
 
 def scatter_chart(tracts, correlations):
-    fig, axes = plt.subplots(2,2,figsize=(13,10))
-    fig.subplots_adjust(left=.095,right=.97,bottom=.20,top=.85,wspace=.25,hspace=.48)
+    fig = plt.figure(figsize=(13, 11))
+    grid = fig.add_gridspec(3, 2, left=.095, right=.97, bottom=.19, top=.86,
+                            wspace=.25, hspace=.63, height_ratios=[3.1, 1, 3.1])
     heading(fig,"Citywide income is more closely associated with usage than coverage",
-            "Each point is one eligible tract · Density includes zero-station tracts; usage requires at least one station",size=16)
+            "Dots show served tracts · Bars count tracts with no station · Density correlations include both",size=16)
     records = []
     for col, variable in enumerate(["income","no_vehicle_share"]):
         for row, metric in enumerate(["stations_per_km2","departures_per_station"]):
-            ax = axes[row,col]
+            ax = fig.add_subplot(grid[row * 2, col])
             data = tracts.loc[tracts.eligible & tracts[variable].notna() & tracts[metric].notna()]
             factor = .001 if variable == "income" else 100
+            served = data.loc[data.observed_stations.gt(0)]
+            zero_bins = []
             for borough in SCOPES[1:]:
-                part = data.loc[data.borough.eq(borough)]
+                part = served.loc[served.borough.eq(borough)]
                 censored = part.income_censored.astype(bool) if variable == "income" else pd.Series(False,index=part.index)
-                ax.scatter(part.loc[~censored,variable]*factor,part.loc[~censored,metric],s=14,
-                           alpha=.50,color=BOROUGH_COLORS[borough],edgecolors="none",zorder=3)
+                ax.scatter(part.loc[~censored,variable]*factor,part.loc[~censored,metric],s=12,
+                           alpha=.47,color=BOROUGH_COLORS[borough],edgecolors="none",zorder=3)
                 if censored.any():
                     ax.scatter(part.loc[censored,variable]*factor,part.loc[censored,metric],s=38,marker=">",
                                alpha=.9,color=BOROUGH_COLORS[borough],edgecolors=INK,linewidths=.4,zorder=4)
@@ -297,13 +302,27 @@ def scatter_chart(tracts, correlations):
                 ax.set_xticks([0,20,40,60,80,100],["0%","20%","40%","60%","80%","100%"])
                 ax.set_xlabel("Households without a vehicle (%)",fontsize=10)
             if row == 0:
-                ax.set_ylim(-2,60)
+                ax.set_ylim(0,60)
                 ax.set_yticks([0,15,30,45,60])
                 ax.set_ylabel("Observed stations / km² of land",fontsize=10)
-                zero = int(data.observed_stations.eq(0).sum())
-                ax.axhline(0,color="#7a858b",lw=.7,zorder=1)
-                ax.text(.025,.965,f"At zero: {zero:,} tracts ({100*zero/len(data):.1f}%)",transform=ax.transAxes,
-                        va="top",fontsize=10,color=INK,bbox=dict(facecolor="white",alpha=.88,edgecolor="none",pad=2))
+                zero_values = data.loc[data.observed_stations.eq(0), variable] * factor
+                zero = len(zero_values)
+                # Aligned bins keep coincident zeros countable without moving points.
+                strip = fig.add_subplot(grid[1, col], sharex=ax)
+                step = 25 if variable == "income" else 10
+                edges = np.arange(11) * step
+                zero_bins = np.histogram(zero_values, bins=edges)[0].tolist()
+                strip.bar(edges[:-1] + step/2, zero_bins, width=step*.90, color="#526d82")
+                strip.set_ylim(0, max(zero_bins) * 1.45)
+                for x, n in zip(edges[:-1], zero_bins):
+                    strip.text(x+step/2, n, str(n), ha="center", va="bottom", fontsize=9)
+                strip.set_title(f"No station · {zero:,} tracts ({100*zero/len(data):.1f}%)", fontsize=11)
+                strip.set_ylabel("Tracts", fontsize=10)
+                strip.set_yticks([])
+                strip.tick_params(labelsize=9)
+                strip.spines["left"].set_visible(False)
+                ax.tick_params(labelbottom=True)
+                strip.set_xlabel(ax.get_xlabel(), fontsize=10)
             else:
                 zero = 0
                 ax.set_ylim(0,15000)
@@ -314,13 +333,14 @@ def scatter_chart(tracts, correlations):
             ax.grid(color="#e5e5e5",lw=.5)
             ax.set_axisbelow(True)
             records.append({"variable":variable,"metric":metric,"plotted_tracts":len(data),
+                            "point_tracts":len(served),"zero_bins":zero_bins,
                             "correlation_tracts":int(corr.tracts),"zero_station_tracts":zero,
                             "censored_income_tracts":int(data.income_censored.sum()) if variable=="income" else 0,
                             "all_values_in_range":bool(data[metric].between(0,60 if row==0 else 15000).all())})
     handles = [Line2D([0],[0],marker="o",lw=0,color=BOROUGH_COLORS[b],label=b) for b in SCOPES[1:]]
     handles += [Line2D([0],[0],marker=">",lw=0,color=INK,label="Income reported as $250,000+ (censored)")]
     fig.legend(handles=handles,loc="lower center",bbox_to_anchor=(.5,.102),ncol=3,frameon=False,fontsize=10)
-    caption = "Citywide associations can obscure borough differences, and overlapping zero-density points represent many tracts without an observed station."
+    caption = "The bars count unserved tracts in $25,000 income or 10 percentage point intervals, including the upper endpoint in the last bin."
     return save(fig,"05_demographic_scatterplots.png",caption,
                 "Spearman ρ: rank association, −1 decreasing / 0 no monotonic pattern / +1 increasing; not causation",
                 "Eligible residential tracts with complete values for each panel; every observation retained"), records
@@ -378,14 +398,15 @@ def correlation_chart(tracts):
     heading(fig, "No-vehicle households are more common in denser tracts",
             f"Spearman rank correlations · Same {len(sample):,} NYC residential tracts in every cell", size=16)
     ax = fig.add_axes([.23, .25, .58, .58])
-    im = ax.imshow(matrix, cmap="RdBu", vmin=-1, vmax=1, aspect="auto")
+    lower = np.ma.masked_array(matrix.to_numpy(), mask=np.triu(np.ones(matrix.shape, dtype=bool), 1))
+    im = ax.imshow(lower, cmap="RdBu", vmin=-1, vmax=1, aspect="auto")
     ax.set_xticks(range(5), labels, fontsize=10)
     ax.set_yticks(range(5), labels, fontsize=10)
     ax.tick_params(length=0, pad=6)
     for spine in ax.spines.values():
         spine.set_visible(False)
     for i, row in enumerate(matrix.to_numpy()):
-        for j, value in enumerate(row):
+        for j, value in enumerate(row[:i+1]):
             ax.text(j, i, f"{value:.2f}", ha="center", va="center",
                     color="white" if abs(value) >= .6 else INK, fontsize=12)
     bar = fig.colorbar(im, cax=fig.add_axes([.85, .27, .023, .54]), ticks=[-1, -.5, 0, .5, 1])

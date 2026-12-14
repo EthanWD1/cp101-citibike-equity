@@ -10,13 +10,13 @@
       "file": "02_density_by_income.png",
       "caption": "Income groups show different coverage patterns across boroughs; a zero median means at least half of that group's tracts have no observed station.",
       "population": "Eligible residential tracts with the relevant demographic estimate; zero-station tracts included",
-      "note": "Income: 2024 dollars \u00b7 Fixed citywide groups; labels rounded \u00b7 Intervals describe tracts, not uncertainty \u00b7 n = eligible tracts"
+      "note": "Income: 2024 dollars \u00b7 Fixed citywide groups; labels rounded \u00b7 Intervals describe tracts, not uncertainty \u00b7 counts include zero-station tracts"
     },
     {
       "file": "03_density_by_vehicle_access.png",
       "caption": "Tracts with more households without a vehicle generally show greater station coverage citywide, while borough comparisons reveal substantial differences.",
       "population": "Eligible residential tracts with the relevant demographic estimate; zero-station tracts included",
-      "note": "Groups: % of households without a vehicle \u00b7 Fixed citywide groups; labels rounded \u00b7 Intervals describe tracts, not uncertainty \u00b7 n = eligible tracts"
+      "note": "Groups: % of households without a vehicle \u00b7 Fixed citywide groups; labels rounded \u00b7 Intervals describe tracts, not uncertainty \u00b7 counts include zero-station tracts"
     },
     {
       "file": "04_usage_by_demographics.png",
@@ -26,7 +26,7 @@
     },
     {
       "file": "05_demographic_scatterplots.png",
-      "caption": "Citywide associations can obscure borough differences, and overlapping zero-density points represent many tracts without an observed station.",
+      "caption": "The bars count unserved tracts in $25,000 income or 10 percentage point intervals, including the upper endpoint in the last bin.",
       "population": "Eligible residential tracts with complete values for each panel; every observation retained",
       "note": "Spearman \u03c1: rank association, \u22121 decreasing / 0 no monotonic pattern / +1 increasing; not causation"
     },

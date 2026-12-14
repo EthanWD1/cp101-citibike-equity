@@ -21,12 +21,22 @@ python main.py
 
 On Windows use `.venv\Scripts\activate`. Allow about 5 GB of free space. The submission ZIP contains all ten original inputs. After installing dependencies the analysis runs offline. A GitHub clone uses `curl` to fetch the two large missing files, the September trip ZIP and national B08201 vehicle table. [Source URLs and SHA-256 hashes](data/raw/sources.json) are included. No API key is needed.
 
-Open **[docs/index.html](docs/index.html)** in a browser. Both maps work locally without an external tile service. Select **Daily departures** on the tract map to play the month. On either map, filter by borough, zoom, drag and select a feature. Day totals include all matched NYC stations. The other tract layers and both bar charts use residential comparisons. The website numbers figures 1–4 independently of the supporting midterm figures.
+Open **[docs/index.html](docs/index.html)** in a browser. Both maps work locally without an external tile service. Select **Daily departures** on the tract map to play the month. On either map, filter by borough, zoom, drag and select a feature. Daily map totals include all matched stations in the selected geography. The other tract layers and both bar charts use residential comparisons. The website numbers figures 1–5 independently of the supporting midterm figures.
 
 - `main.py` verifies inputs and runs `analysis/pipeline.py` to regenerate the cleaning ledger, spatial join, tract analysis, robustness checks, 29 CSVs, one GeoPackage and seven supporting PNGs. Allow a few minutes for this step.
 - `analysis/final_maps.py` projects and simplifies the display geometries, generates the SVG paths, daily counts, circle sizes, classes and legends in Python. The inline browser controls in `analysis/map_template.html` display the precomputed values. Simplification at 18 m for tracts and 35 m for outlines affects drawing only.
-- `analysis/website.py` generates the two bar charts from `quartile_comparisons.csv` and assembles the report from `analysis/report_template.html`. The self-contained HTML figures are also in `visualizations/`. After a text-only edit run `python -m analysis.website`. GitHub Pages publishes `main` from `/docs`.
+- `analysis/website.py` generates two bar charts from `quartile_comparisons.csv` and the daily line chart from `station_daily_departures.csv`, then assembles the report from `analysis/report_template.html`. The self-contained HTML figures are also in `visualizations/`. After a text-only edit run `python -m analysis.website`. GitHub Pages publishes `main` from `/docs`.
 - To check the work, install `requirements-dev.txt` and run `python -m unittest discover -s tests -v`. To rebuild the submission after running the analysis use `python -m analysis.package_submission --final`. This creates **Group_29_TrackB_final.zip** with the README, root entry point, all inputs, generated outputs, website, tests, earlier work and a SHA-256 manifest. Credentials, environments and caches are excluded.
+
+## Reading the final figures
+
+1. **Tract explorer**. Select station density, household income, vehicle availability or daily departures. The legend and geographic totals follow the selection. Positive densities use citywide quartiles. The time slider uses the same count bands on every date.
+2. **Vehicle availability**. Each bar shows the fraction of residential tracts in a citywide vehicle group with no observed station. Expand the table for counts and household share ranges.
+3. **Monthly usage**. The blue bars show medians across served tracts with income estimates. The table reports the number of contributing tracts in each income group.
+4. **Daily activity**. The citywide view uses 1 km squares to avoid hiding stations behind one another. Select a cell to zoom into the stations. Auto switches at 36 screen pixels per kilometer. Grid and Stations override the automatic view. Circle area represents departures, and the symbol legend adjusts with zoom. Compare dates at a fixed zoom. The map's bracket keys inspect features, Enter opens a selected square, arrow keys pan, + and − zoom, and Escape resets the extent.
+5. **Daily trends**. Hover, tap or use the left and right arrows on the line chart for daily totals by rider type. This chart always shows the full city. Shading identifies weekends.
+
+All five exports in `visualizations/` open offline. See [methods and denominators](docs/data_dictionary.md#final-website-figures) and [final project checks](docs/final_checks.md).
 
 ## Supporting analysis and earlier deliverables
 
@@ -139,9 +149,9 @@ The December 7 revision keeps the baseline and adds a common-sample correlation 
 - **01 — Coverage map:** a shoreline mask removes water from a copy of the tracts. Density colors remain visible without a station-dot overlay; zero stations and ineligible tracts have distinct symbols. Original geometries, station assignments, and land-area denominators remain unchanged. The same positive-density quartile breaks are retained.
 - **02–03 — Density comparisons:** dots show medians and lines show the middle 50% of tracts on a common 0–25 stations/km² scale (largest plotted upper quartile 21.05). Each row gives its no-station percentage and eligible-tract count with the relevant demographic estimate. Intervals describe tract distributions, not confidence intervals. Boroughs use the same exact citywide grouping thresholds; labels round those thresholds for readability.
 - **04 — Usage comparisons:** two heatmaps show median monthly departures per station and contributing-tract counts. Usage is defined only for tracts with stations. Empty groups stay gray; orange outlines and daggers flag fewer than five tracts as a descriptive caution, without excluding those observations.
-- **05 — Demographic associations:** linear axes retain all points, show zero-density tracts above the border, and distinguish income reported as $250,000+. Spearman rho describes rank association; it does not establish causation.
+- **05 — Demographic associations:** linear scatterplots show served tracts. Aligned bars count every zero-station tract in $25,000 or 10 percentage point intervals. The last income interval includes censored values. Spearman rho describes rank association; it does not establish causation.
 - **06 — Daily departures:** direct labels identify member/casual lines, shaded bands identify weekends, and the annotation compares observed casual daily averages.
 
-- **07 — Correlation matrix:** every coefficient uses the same 2,199 eligible tracts with all five measures. Both density measures use TIGER land area. The alternate station rate uses ACS residents.
+- **07 — Correlation matrix:** the lower triangle displays each pair once. Every coefficient uses the same 2,199 eligible tracts with all five measures. Both density measures use TIGER land area. The alternate station rate uses ACS residents.
 
 `visualizations/figure_data.json` records all plotted group summaries, exact cutpoints, sample sizes, daily means, and display-mask checks. `visualizations/verification.json` reconciles these against tract-level observations and published tables. Each PNG includes a takeaway, units, source dates, and a caption; full population definitions also appear in `captions.json`.

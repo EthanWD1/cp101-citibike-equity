@@ -19,7 +19,9 @@ def package(final=False):
     if final:
         files.extend([Path("main.py"), Path("docs/.nojekyll")])
         for name in ["docs/index.html", "docs/coverage.html", "docs/activity.html",
-                     "visualizations/coverage_by_vehicle.html", "visualizations/usage_by_income.html"]:
+                     "visualizations/coverage_by_vehicle.html", "visualizations/usage_by_income.html",
+                     "visualizations/daily_departures.html", "analysis/daily_template.html",
+                     "visualizations/activity.html", "visualizations/coverage.html"]:
             if not Path(name).is_file():
                 raise FileNotFoundError(f"Run python main.py first. Missing {name}")
         if "https://ethanwd1.github.io/cp101-citibike-equity/" not in Path("README.md").read_text():

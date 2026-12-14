@@ -6,6 +6,9 @@ import unittest
 
 import numpy as np
 import pandas as pd
+from pyproj import Transformer
+
+from analysis.final_maps import activity_grid
 
 from analysis.config import FIGURES, PROCESSED, SCOPES
 
@@ -70,7 +73,7 @@ class FinalSiteTests(unittest.TestCase):
     def test_report_bars(self):
         page = Path("docs/index.html").read_text()
         groups = pd.read_csv(PROCESSED / "quartile_comparisons.csv")
-        self.assertEqual(page.count("<figure"), 4)
+        self.assertEqual(page.count("<figure"), 5)
         for variable, file, value, count, limit, fmt in [
             ("income", "usage_by_income", "departures_per_station_median", "served_tracts", 4500, ",.0f"),
             ("no_vehicle_share", "coverage_by_vehicle", "zero_station_pct", "tracts", 100, ".1f"),
@@ -80,8 +83,8 @@ class FinalSiteTests(unittest.TestCase):
             subset = groups[(groups.scope == "NYC") & (groups.variable == variable)].sort_values("quartile")
             expected = [(str(r[count]), f"{100*r[value]/limit:.4f}", format(r[value], fmt))
                         for _, r in subset.iterrows()]
+            bars = re.findall(r'width:([\d.]+)%"></div></div><b>([\d.,]+)%?</b>', chart)
             if variable == "no_vehicle_share":
-                bars = re.findall(r'width:([\d.]+)%"></div></div><b>([\d.]+)%</b>', chart)
                 counts = re.findall(r'<td>(\d+) of (\d+)</td>', chart)
                 actual = [(n, w, pct) for (_, n), (w, pct) in zip(counts, bars, strict=True)]
                 self.assertEqual([int(missing) for missing, _ in counts],
@@ -92,5 +95,70 @@ class FinalSiteTests(unittest.TestCase):
                 for cut in thresholds[variable]:
                     self.assertEqual(chart.count(f"{cut:.1%}"), 2)
             else:
-                actual = re.findall(r'<small>(\d+) tracts.*?width:([\d.]+)%.*?<b>([\d.,]+)', chart)
+                counts = re.findall(r'<td>(\d+)</td>', chart)
+                actual = [(n, w, pct) for n, (w, pct) in zip(counts, bars, strict=True)]
+                ticks = re.findall(r'<span style="left:([\d.]+)%">', chart)
+                np.testing.assert_allclose(np.array(ticks, float), np.linspace(0, 100, 4), atol=1e-5)
             self.assertEqual(actual, expected)
+
+    def test_daily_lines_reconcile_to_both_maps(self):
+        chart = (FIGURES / "daily_departures.html").read_text()
+        page = Path("docs/index.html").read_text()
+        self.assertIn(re.search(r"<figure.*?</figure>", chart, re.S)[0], page)
+        records = json.loads(chart.split("const days=", 1)[1].split(";", 1)[0])
+        expected = self.daily.groupby(["date", "member_casual"]).departures.sum().unstack()
+        self.assertEqual(len(records), 30)
+        for category in ("member", "casual"):
+            self.assertEqual([r[category] for r in records], expected[category].tolist())
+            path = re.search(f'<polyline class="{category}" points="([^"]+)"', chart)[1]
+            self.assertEqual([180000-int(v.split(",")[1]) for v in path.split()], expected[category].tolist())
+        for data in (self.tracts, self.points):
+            self.assertEqual([r["member"]+r["casual"] for r in records], data["totals"]["NYC"])
+            self.assertEqual([r["total"] for r in records], data["totals"]["NYC"])
+        self.assertEqual(chart.count("<rect "), 8)
+        self.assertIn("41.9k", chart)
+        self.assertIn("30.2k", chart)
+
+    def test_grid_by_station_membership(self):
+        stations = pd.read_csv(PROCESSED / "observed_stations.csv", dtype={"station_id": str}).dropna(subset=["GEOID"])
+        x, y = Transformer.from_crs(4326, 32618, always_xy=True).transform(stations.longitude, stations.latitude)
+        stations["east"], stations["north"] = x // 1000, y // 1000
+        daily = self.daily.groupby(["station_id", "date"]).departures.sum().unstack(fill_value=0)
+        for scope in SCOPES:
+            cells = self.points["grid"][scope]
+            subset = stations if scope == "NYC" else stations[stations.borough == scope]
+            grouped = subset.groupby(["east", "north"])
+            self.assertEqual(len(cells), len(grouped))
+            seen = set()
+            for cell in cells:
+                u, v = cell["xy"]
+                key = (562 + u/12.5, 4530 - v/12.5)
+                self.assertNotIn(key, seen)
+                seen.add(key)
+                ids = grouped.get_group(key).station_id
+                self.assertEqual(cell["stations"], len(ids))
+                counts = daily.reindex(ids, fill_value=0).sum().to_numpy()
+                self.assertEqual(cell["days"], counts.tolist())
+                bins = sum((counts > cut).astype(int) for cut in (0, 100, 500, 1500, 3000))
+                self.assertEqual(cell["bands"], bins.tolist())
+            self.assertEqual(sum(c["stations"] for c in cells), len(subset))
+        self.assertEqual(self.points["grid"]["Staten Island"], [])
+
+    def test_cross_border_grid_and_inclusive_thresholds(self):
+        points = pd.DataFrame({"x": [562000,562999,563000], "y": [4500000]*3})
+        days = [[0, 100, 500, 1500, 3000, 3001], [1]*6, [0]*6]
+        totals = {scope:[0]*6 for scope in SCOPES}
+        totals.update(Bronx=days[0], Manhattan=days[1], NYC=[n+1 for n in days[0]])
+        grids = activity_grid(points, ["Bronx","Manhattan","Bronx"], days, totals)
+        self.assertEqual(grids["Bronx"][0]["bands"], list(range(6)))
+        self.assertEqual(grids["NYC"][0]["bands"], [1,2,3,4,5,5])
+        self.assertEqual(grids["NYC"][0]["stations"], 2)
+        self.assertEqual(grids["NYC"][1]["bands"], [0]*6)
+        self.assertEqual(grids["Manhattan"][0]["days"], [1]*6)
+
+    def test_density_strips_count_all_unserved_tracts(self):
+        records = json.loads((FIGURES / "figure_data.json").read_text())["scatter_panels"]
+        for row in records:
+            self.assertEqual(row["point_tracts"] + sum(row["zero_bins"]), row["correlation_tracts"])
+            if row["metric"] == "stations_per_km2":
+                self.assertEqual(sum(row["zero_bins"]), 1315 if row["variable"] == "income" else 1335)

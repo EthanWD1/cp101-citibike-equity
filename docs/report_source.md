@@ -52,7 +52,7 @@ Observed coverage is uneven: 1,335 of 2,231 eligible tracts (59.8%) have no obse
 
 # What changes when we measure coverage differently?
 
-Across 2,199 tracts with all five measures, the share of households without a vehicle rises with population density (Spearman ρ = 0.71). Its association with stations per land km² is 0.59 and with stations per 10,000 residents is 0.55. Income has little citywide association with either measure (0.05 and 0.07). Income and stations per km² move in different directions within the Bronx (−0.53) and Brooklyn (0.30). Figure 07 prints every coefficient. The lowest no-vehicle group has 95.5% zero-station tracts, compared with 21.9% in the highest.
+Across 2,199 tracts with all five measures, the share of households without a vehicle rises with population density (Spearman ρ = 0.71). Its association with stations per land km² is 0.59 and with stations per 10,000 residents is 0.55. Income has little citywide association with either measure (0.05 and 0.07). Income and stations per km² move in different directions within the Bronx (−0.53) and Brooklyn (0.30). Figure 07 shows each pair once. The lowest no-vehicle group has 95.5% zero-station tracts, compared with 21.9% in the highest.
 
 Residents per km² and stations per km² share a land-area denominator. A small land area can raise both rates. Switching to stations per resident weakens the population-density association from 0.46 to 0.33. These comparisons alone cannot tell us whether population density explains station placement.
 

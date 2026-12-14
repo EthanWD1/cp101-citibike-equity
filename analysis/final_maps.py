@@ -41,6 +41,32 @@ def class_index(value, cuts):
     return int(np.searchsorted(cuts, value, side="left"))
 
 
+GRID_CUTS = [0, 100, 500, 1500, 3000]
+
+
+def activity_grid(points, boroughs, counts, totals):
+    """Aggregate stations into UTM kilometer squares, keeping cross-border cells separable."""
+    matrix = np.asarray(counts, dtype=int)
+    membership = pd.DataFrame({"east": np.floor(points.x / 1000).astype(int),
+                               "north": np.floor(points.y / 1000).astype(int),
+                               "borough": list(boroughs)})
+    grids = {}
+    for scope in SCOPES:
+        subset = membership if scope == "NYC" else membership[membership.borough == scope]
+        cells = []
+        summed = np.zeros(matrix.shape[1], dtype=int)
+        for (east, north), indices in subset.groupby(["east", "north"]).groups.items():
+            days = matrix[indices].sum(axis=0)
+            summed += days
+            cells.append(dict(xy=project(east * 1000, (north + 1) * 1000),
+                              stations=len(indices), days=days.tolist(),
+                              bands=np.searchsorted(GRID_CUTS, days, side="left").tolist()))
+        if not np.array_equal(summed, totals[scope]) or sum(c["stations"] for c in cells) != len(subset):
+            raise ValueError(f"Grid mismatch for {scope}")
+        grids[scope] = cells
+    return grids
+
+
 def build_maps():
     tracts = gpd.read_file(PROCESSED / "tract_metrics.gpkg").to_crs(CRS)
     land, _ = load_display_geography(tracts)
@@ -52,7 +78,7 @@ def build_maps():
     cuts = [[0, *density.quantile([.25, .5, .75])], thresholds["income"], thresholds["no_vehicle_share"]]
     # Use the exact breaks for classification and round only the legend text.
     a, b, c = cuts[0][1:]
-    legends = [["0", f">0–{a:.1f}", f">{a:.1f}–{b:.1f}", f">{b:.1f}–{c:.1f}", f">{c:.1f}"]]
+    legends = [["0", f">0 to {a:.1f}", f"{a:.1f}–{b:.1f}", f"{b:.1f}–{c:.1f}", f"Over {c:.1f}"]]
     for field in ("income", "no_vehicle_share"):
         legends.append([label.split("  ")[1] for label in quartile_labels(field, thresholds)])
     legends.append(["0", "1–50", "51–200", "201–500", ">500"])
@@ -90,6 +116,8 @@ def build_maps():
         counts = daily_counts(daily, key, ids)
         config = dict(kind=kind, rows=rows, bounds=bounds, legends=legends, totals=totals)
         if kind == "activity":
+            config["grid"] = activity_grid(points, stations.borough, counts, totals)
+            config["gridLabels"] = ["0", "1–100", "101–500", "501–1,500", "1,501–3,000", "Over 3,000"]
             # Circle areas are proportional to departures at every zoom level.
             max_count = max(1000, np.max(counts))
             config["radii"] = (np.sqrt(np.arange(max_count + 1)) * .18).round(5).tolist()

@@ -1,4 +1,4 @@
-"""Publish the verified maps and citywide quartile charts as a static report."""
+"""Build the offline charts and publish them beside the interactive maps."""
 from pathlib import Path
 import json
 import shutil
@@ -7,61 +7,90 @@ import pandas as pd
 
 from .config import FIGURES, PROCESSED
 from .final_maps import build_maps
+from .visualize import daily_summary
 
 SITE = Path("docs")
 
 
-def vehicle_chart(subset, cuts):
-    """Show one percentage per bar. Keep group cutoffs and denominators in a table."""
-    low, middle, high = [f"{cut:.1%}" for cut in cuts]
+def bar_chart(groups, variable, cuts):
+    """Separate the outcome from each group's demographic thresholds and sample size."""
+    income = variable == "income"
+    subset = groups.loc[(groups.scope == "NYC") & (groups.variable == variable)].sort_values("quartile")
+    if income:
+        low, middle, high = [f"${cut/1000:.1f}k" for cut in cuts]
+        title = "Median monthly departures per station"
+        category, result = "Household income", "September departures per station"
+        limits, ticks = 4500, [0, 1500, 3000, 4500]
+        headers = ("Income (2024 dollars)", "Served tracts")
+        labels = ["Lowest income", "Lower middle", "Upper middle", "Highest income"]
+    else:
+        low, middle, high = [f"{cut:.1%}" for cut in cuts]
+        title = "Tracts without a Citi Bike station"
+        category, result = "Share of car&#8209;free households", "Tracts without a station (%)"
+        limits, ticks = 100, [0, 50, 100]
+        headers = ("Households without a vehicle", "Tracts with no station")
+        labels = ["Lowest share", "Lower middle", "Upper middle", "Highest share"]
     ranges = [f"≤ {low}", f">{low}–{middle}", f">{middle}–{high}", f"> {high}"]
-    labels = ["Lowest share", "Lower middle", "Upper middle", "Highest share"]
     rows, table = [], []
     for label, interval, group in zip(labels, ranges, subset.itertuples(), strict=True):
-        missing = group.tracts - group.served_tracts
-        percent = group.zero_station_pct
-        if not 0 <= percent <= 100 or abs(100 * missing / group.tracts - percent) > 1e-6:
-            raise ValueError("Station coverage does not match the tract counts")
+        if income:
+            value = group.departures_per_station_median
+            display, sample = f"{value:,.0f}", str(group.served_tracts)
+        else:
+            value = group.zero_station_pct
+            missing = group.tracts - group.served_tracts
+            if abs(100 * missing / group.tracts - value) > 1e-6:
+                raise ValueError("Station coverage does not match the tract counts")
+            display, sample = f"{value:.1f}%", f"{missing} of {group.tracts}"
+        if not 0 <= value <= limits:
+            raise ValueError("Bar exceeds the fixed scale")
         rows.append(f'<div class="vrow"><span>{label}</span>'
-                    f'<div class="track" aria-hidden="true"><div style="width:{percent:.4f}%"></div></div>'
-                    f'<b>{percent:.1f}%</b></div>')
-        table.append(f'<tr><th scope="row">{label}</th><td>{interval}</td>'
-                     f'<td>{missing} of {group.tracts}</td></tr>')
+                    f'<div class="track" aria-hidden="true"><div style="width:{100*value/limits:.4f}%"></div></div>'
+                    f'<b>{display}</b></div>')
+        table.append(f'<tr><th scope="row">{label}</th><td>{interval}</td><td>{sample}</td></tr>')
+    scale = "".join(f'<span style="left:{100*t/limits:.6f}%">{t:,}{"" if income else "%"}</span>' for t in ticks)
     return (
-        '<div class="plot vehicle"><h3>Citi Bike coverage by vehicle availability</h3>'
-        '<div class="vrow vhead"><span>Share of car&#8209;free households</span>'
-        '<span>Tracts without a station (%)</span></div>'
+        f'<div class="plot comparison"><h3>{title}</h3>'
+        f'<div class="vrow vhead"><span>{category}</span><span>{result}</span></div>'
         + "".join(rows)
-        + '<div class="vrow vaxis" aria-hidden="true"><div class="ticks">'
-        '<span>0%</span><span>50%</span><span>100%</span></div></div>'
+        + f'<div class="vrow vaxis" aria-hidden="true"><div class="ticks">{scale}</div></div>'
         '<details><summary>Group ranges and tract counts</summary>'
-        '<table><thead><tr><th scope="col">Group</th><th scope="col">Households without a vehicle</th>'
-        '<th scope="col">Tracts with no station</th></tr></thead>'
+        f'<table><thead><tr><th scope="col">Group</th><th scope="col">{headers[0]}</th>'
+        f'<th scope="col">{headers[1]}</th></tr></thead>'
         '<tbody>' + "".join(table) + '</tbody></table></details></div>'
     )
 
 
-def bar_chart(groups, variable, cuts):
-    subset = groups.loc[(groups.scope == "NYC") & (groups.variable == variable)].sort_values("quartile")
-    if variable == "no_vehicle_share":
-        return vehicle_chart(subset, cuts)
-    limit = 4500
-    axis = "Median departures per station"
-    label = "Median household income (2024 dollars)"
-    breaks = [f"${v/1000:.1f}k" for v in cuts]
-    ranges = ["≤ " + breaks[0], breaks[0] + "–" + breaks[1], breaks[1] + "–" + breaks[2], "> " + breaks[2]]
-    rows = []
-    for group, (_, record) in zip(ranges, subset.iterrows(), strict=True):
-        value = record.departures_per_station_median
-        if not 0 <= value <= limit:
-            raise ValueError("Chart exceeds the fixed scale")
-        number = f"{value:,.0f}"
-        rows.append(f'<div class="row"><div>{group}<small>{record.served_tracts:,} tracts</small></div>'
-                    f'<div class="track"><div style="width:{100*value/limit:.4f}%"></div></div><b>{number}</b></div>')
-    ticks = ["0", "1,500", "3,000", "4,500"]
-    scale = "".join(f"<span>{tick}</span>" for tick in ticks)
-    return (f'<div class="plot"><h3>{axis}</h3><div class="sub">{label}</div>'
-            + "".join(rows) + f'<div class="row"><div></div><div class="ticks">{scale}</div></div></div>')
+def line_chart(daily):
+    """Precompute the time series, SVG geometry and text for every date in Python."""
+    pivot, summary = daily_summary(daily)
+    if pivot.max().max() > 180000:
+        raise ValueError("Daily count exceeds the fixed scale")
+    parts = []
+    for day in pivot.index[pivot.index.day_of_week >= 5].day:
+        parts.append(f'<rect x="{day-1}" width="1" height="180000" fill="#e9eff3"/>')
+    labels = []
+    for y in range(0, 180000, 40000):
+        parts.append(f'<path d="M0 {180000-y}h30" stroke="#ccd6db"/>')
+        tick = f"{y//1000}k" if y else "0"
+        labels.append(f'<span class="yt" style="bottom:{y/1800}%">{tick}</span>')
+    for day in (1, 8, 15, 22, 29):
+        labels.append(f'<span class="xt" style="left:{(day-.5)/.3}%">{day}</span>')
+    for rider in ["member", "casual"]:
+        values = pivot[rider].tolist()
+        coords = " ".join(f"{i+.5},{180000-n}" for i, n in enumerate(values))
+        parts.append(f'<polyline class="{rider}" points="{coords}"/>')
+        labels.append(f'<b class="direct {rider}" style="bottom:{values[-1]/1800}%">{rider.title()}</b>')
+    records = []
+    for date, row in pivot.iterrows():
+        records.append(dict(date=date.strftime("%a, Sep %d"), member=int(row.member),
+                            casual=int(row.casual), total=int(row.sum())))
+    casual = summary["categories"]["casual"]
+    template = Path("analysis/daily_template.html").read_text()
+    return (template.replace("%%PLOT%%", "".join(parts)).replace("%%LABELS%%", "".join(labels))
+            .replace("%%DAYS%%", json.dumps(records, separators=(",", ":")))
+            .replace("%%WEEKEND%%", f'{casual["weekend_daily_mean"]/1000:.1f}k')
+            .replace("%%WEEKDAY%%", f'{casual["weekday_daily_mean"]/1000:.1f}k'))
 
 
 def build_website():
@@ -71,16 +100,18 @@ def build_website():
         shutil.copyfile(FIGURES / name, SITE / name)
     groups = pd.read_csv(PROCESSED / "quartile_comparisons.csv")
     cuts = json.loads((PROCESSED / "validation.json").read_text())["quartile_thresholds"]
+    daily = pd.read_csv(PROCESSED / "station_daily_departures.csv", dtype={"GEOID": str})
     page = Path("analysis/report_template.html").read_text()
     for field in ["no_vehicle_share", "income"]:
         page = page.replace("%%" + field + "%%", bar_chart(groups, field, cuts[field]))
-    # Keep the two charts available alongside the standalone maps offline.
-    for name, label in [("coverage_by_vehicle", "Figure 2"), ("usage_by_income", "Figure 3")]:
+    page = page.replace("%%daily%%", line_chart(daily))
+    for name, label in [("coverage_by_vehicle", "Figure 2"), ("usage_by_income", "Figure 3"),
+                        ("daily_departures", "Figure 5")]:
         start = page.rindex("<figure", 0, page.index(label + " ·"))
         figure = page[start:page.index("</figure>", start) + len("</figure>")]
         head = page.split("</head>")[0]
         (FIGURES / f"{name}.html").write_text(
-            head + '</head><body><main style="max-width:700px;padding:30px 0">'
+            head + '</head><body><main style="max-width:850px;padding:30px 0">'
             + figure + "</main></body></html>\n")
     (SITE / "index.html").write_text(page)
     (SITE / ".nojekyll").touch()

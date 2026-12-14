@@ -8,26 +8,44 @@ h1{font-size:19px;line-height:1.22;letter-spacing:-.3px;margin:0}p{margin:0}butt
 #scene{position:relative;flex:1;min-height:190px;overflow:hidden}svg{width:100%;height:100%;position:absolute;touch-action:none;cursor:grab}svg:active{cursor:grabbing}
 #land path{stroke:#102c40;stroke-width:.35;fill-rule:evenodd;vector-effect:non-scaling-stroke}#coast path{stroke:#91adbc;stroke-width:.65;fill:none;vector-effect:non-scaling-stroke}#labels,#coast{pointer-events:none}
 #labels text{fill:white;font:600 16px Arial;paint-order:stroke;stroke:#102c40;stroke-width:4;stroke-linejoin:round;text-anchor:middle}
-#land path.pick,#dots circle.pick{stroke:white;stroke-width:2;vector-effect:non-scaling-stroke}#dots circle{fill:#ffae55;fill-opacity:.74;stroke:#512a13;stroke-width:.2;vector-effect:non-scaling-stroke}
+#land path.pick,#dots circle.pick{stroke:white;stroke-width:2;vector-effect:non-scaling-stroke}#dots circle{fill:#ffae55;vector-effect:non-scaling-stroke}
 #zoom{display:grid;gap:4px;position:absolute;top:6px;right:0}#zoom button{width:36px;font-size:19px;padding:5px}#readout{background:#091f30ee;font-size:13px;line-height:1.5;padding:10px 13px;position:absolute;bottom:5px;left:0;border-radius:5px;pointer-events:none;max-width:96%}#readout b{color:var(--accent)}
 #hint,footer{color:#c3d4dc;font-size:12px;line-height:1.35}#hint{position:absolute;bottom:0;left:0;pointer-events:none}
 #key{gap:6px 12px;font-size:12px}#key span{display:inline-flex;gap:5px;align-items:center}i{width:15px;height:12px;border:1px solid #ffffff50;display:inline-block}#units{font-weight:600;font-size:13px;margin-bottom:6px}
 .date{flex-wrap:nowrap}input{min-width:45px;flex:1;accent-color:var(--accent)}output{min-width:94px;font-weight:bold}#total{font-size:13px;font-variant-numeric:tabular-nums;color:var(--accent)}[hidden]{display:none!important}
 footer{border-top:1px solid #395468;padding-top:8px}#scale{position:absolute;right:5px;bottom:6px;font-size:11px;text-align:center;border-bottom:2px solid white;padding-bottom:3px}
 @media(max-width:520px){main{padding:12px;gap:8px}h1{font-size:16px}button,select,.controls button{font-size:12px;padding:7px 6px}#key{font-size:11px;gap:4px 7px}#hint{font-size:11px}footer{font-size:11px}#total{font-size:11px}output{min-width:60px;font-size:12px}.bar{gap:5px}#labels text{font-size:20px}}
+#cells rect{vector-effect:non-scaling-stroke;stroke:#102c40;stroke-width:.55;cursor:zoom-in}
+#cells rect.pick{stroke:white;stroke-width:2}
+#dots circle{fill-opacity:.75;stroke:#ffe2ad;stroke-width:.4;cursor:pointer}
+#readout{font-size:14px}#key{font-size:13px}#total,output{font-size:16px}output{min-width:56px}
+#key span{min-height:17px}#legend{padding-top:3px}
+.activity #legend{min-height:68px}
+.activity #key{min-height:20px}#time{background:#0a2233;padding:7px 10px;border-radius:6px}
+#slider{height:30px;cursor:pointer}
+button,select{min-height:35px}
+#title{flex:1;min-width:165px}
+@media(max-width:520px){
+ main{min-height:540px;gap:7px}#key,footer{font-size:12px}#total,output{font-size:14px}
+ .date{gap:5px}#time{padding:5px}output{min-width:48px}
+ #scene{min-height:155px}#readout{font-size:13px}
+ .activity #legend{min-height:88px}
+ #zoom button{width:34px;min-height:34px}#units{line-height:1.2}
+ #hint{max-width:65%}#title{min-width:130px}
+}
 </style></head><body>
 <main>
 <div class="bar"><h1 id="title"></h1><select aria-label="Borough" id="borough"></select></div>
 <div id="modes" class="controls"></div>
 <div id="scene">
-<svg id="map" tabindex="0" aria-label="New York City map. Drag to pan, use plus or minus to zoom and arrow keys to move. Select an area for details.">
-<defs><pattern id="na" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#243c4d"/><path d="M0 0L5 5" stroke="#77919c" stroke-width="1"/></pattern></defs>
-<g id="land">%%LAND%%</g><g id="coast">%%OUTLINES%%</g><g id="dots"></g>
+<svg id="map" role="group" tabindex="0" aria-label="New York City map. Drag to pan, use plus or minus to zoom and arrow keys to move. Use bracket keys to inspect visible features and Enter to open a grid cell.">
+<defs><pattern id="na" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#243c4d"/><path d="M0 0L5 5" stroke="#a3bac6" stroke-width="1"/></pattern></defs>
+<g id="land">%%LAND%%</g><g id="coast">%%OUTLINES%%</g><g id="cells"></g><g id="dots"></g>
 <g id="labels"><text x="451" y="114">Bronx</text><text x="195" y="213">Manhattan</text><path d="M240 217L300 234" stroke="white" stroke-width="1.5"/><text x="492" y="320">Queens</text><text x="343" y="410">Brooklyn</text><text x="129" y="523">Staten Island</text></g></svg>
 <div id="zoom"><button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button><button aria-label="Reset map">↺</button></div>
-<p id="hint"></p><div id="scale"></div><div id="readout" hidden></div>
+<p id="hint"></p><div id="scale"></div><div id="readout" role="status" hidden></div>
 </div>
-<div><div id="units"></div><div id="key"></div></div>
+<div id="legend"><div id="units"></div><div id="key"></div></div>
 <div class="date" id="time"><button id="play">Play</button><output id="day"></output><input id="slider" aria-label="September day" type="range" min="1" max="30" value="1"><span id="total"></span></div>
 <footer><p id="caption"></p><p>NYC · September 2025 · Citi Bike trips, 2020–24 ACS, 2024 TIGER/Line · North up</p></footer>
 </main>
@@ -35,98 +53,147 @@ footer{border-top:1px solid #395468;padding-top:8px}#scale{position:absolute;rig
 const data=%%CONFIG%%;
 const byId=id=>document.getElementById(id);
 const activity=data.kind==="activity", map=byId("map"), select=byId("borough"), slider=byId("slider");
-const names=["Stations","Income","No vehicle","Daily departures"];
-const colors=["#485f70","#c3f6cb","#60d9bd","#17a5ae","#3573e5"];
-const series=["Observed stations per km² of land","Median household income · 2024 dollars",
+const colors=["#8295a3","#ccf8bf","#63dcba","#1ca2ae","#376ee4"];
+const gridColors=["#94a5b1","#fff3ba","#ffce78","#ff924a","#ef5140","#b21647"];
+const titles=["Station density","Household income","Households without a vehicle","Daily departures"];
+const units=["Observed stations per km² of land","Median household income · 2024 dollars",
  "Households without a vehicle","Daily departures per tract"];
+const land=[...byId("land").children], cells=byId("cells"), dots=byId("dots");
 let mode=activity?3:0, box, original, timer, selected, drag, pinned=false;
-byId("title").textContent=activity?"Daily station departures":"Station coverage by tract";
-document.title=byId("title").textContent+" · NYC, September 2025";
-byId("hint").textContent=activity?"Select a station · Drag to pan":"Select a tract · Drag to pan";
-for(const scope of Object.keys(data.bounds))select.add(new Option(scope==="NYC"?"All boroughs":scope,scope));
-const land=[...byId("land").children];
-let marks=land;
+let grid=false, gridScope=null, rows=data.rows, marks=land;
+const number=n=>n.toLocaleString("en-US");
+const scope=()=>select.value;
+const ratio=()=>Math.min(map.clientWidth/box[2],map.clientHeight/box[3])||1;
+const kmPixels=()=>12.5*ratio();
+const names=activity?["Auto","Grid","Stations"]:["Stations","Income","No vehicle","Daily departures"];
+const makeMark=(tag,attrs,i)=>{
+ const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+ for(const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+ el.dataset.i=i;
+ return el;
+};
+for(const name of Object.keys(data.bounds))select.add(new Option(name==="NYC"?"All boroughs":name,name));
+names.forEach((name,i)=>{
+ const button=document.createElement("button");
+ button.textContent=name;
+ button.onclick=()=>{stop();clearPick();mode=i;draw()};
+ byId("modes").append(button);
+});
 if(activity){
- land.forEach(el=>el.setAttribute("fill","#344f62"));
+ document.body.classList.add("activity");
+ mode=0;
+ land.forEach(el=>el.setAttribute("fill","#314d60"));
  byId("land").style.pointerEvents="none";
- marks=data.rows.map((row,i)=>{
-  const circle=document.createElementNS("http://www.w3.org/2000/svg","circle");
-  circle.setAttribute("cx",row.xy[0]);circle.setAttribute("cy",row.xy[1]);circle.dataset.i=i;
-  byId("dots").append(circle);return circle;
- });
-}else{
- names.forEach((name,i)=>{
-  const button=document.createElement("button");button.textContent=name;
-  button.onclick=()=>{stop();clearPick();mode=i;draw()};byId("modes").append(button);
- });
+ data.rows.forEach(({xy},i)=>dots.append(makeMark("circle",{cx:xy[0],cy:xy[1]},i)));
 }
 function clearPick(){
  if(selected)selected.classList.remove("pick");
  selected=null;pinned=false;byId("readout").hidden=true;byId("hint").hidden=false;
 }
 function inspect(el){
- if(!el?.dataset.i){clearPick();return}
+ if(el?.dataset.i===undefined){clearPick();return}
  if(selected)selected.classList.remove("pick");
  selected=el;el.classList.add("pick");
- const row=data.rows[el.dataset.i];
- let detail=activity?"Tract "+row.tract:row.eligible?
+ const row=rows[el.dataset.i];
+ const name=grid?scope()+" · 1 km² cell":row.name;
+ let detail=grid?row.stations+" observed station"+(row.stations===1?"":"s"):
+  activity?"Tract "+row.tract:row.eligible?
   row.count+" stations · "+row.density+" per km²<br>Income "+row.income+" · No vehicle "+row.vehicle:"Outside residential sample";
- if(mode===3)detail+="<br>Sep "+slider.value+" · "+row.days[slider.value-1].toLocaleString("en-US")+" departures";
- byId("readout").innerHTML="<b>"+row.name+"</b><br>"+detail;
+ if(activity||mode===3)detail+="<br>Sep "+slider.value+" · "+number(row.days[slider.value-1])+" departures";
+ byId("readout").innerHTML="<b>"+name+"</b><br>"+detail;
  byId("readout").hidden=false;byId("hint").hidden=true;
 }
 function scale(){
- const ratio=Math.min(map.clientWidth/box[2],map.clientHeight/box[3]);
- const km=[10,5,2,1,.5,.25].find(n=>n*12.5*ratio<=90)||.1;
- byId("scale").style.width=km*12.5*ratio+"px";byId("scale").textContent=km+" km";
- byId("labels").style.display=select.value==="NYC"&&box[2]>=original[2]*.85?"":"none";
+ const km=[10,5,2,1,.5,.25,.1,.05].find(n=>n*kmPixels()<=90)||.025;
+ byId("scale").style.width=km*kmPixels()+"px";byId("scale").textContent=km+" km";
+ byId("labels").style.display=scope()==="NYC"&&box[2]>=original[2]*.85?"":"none";
 }
 function view(){map.setAttribute("viewBox",box.join(" "));scale()}
 function reset(){
- const [x,y,w,h]=data.bounds[select.value];box=[x-w*.04,y-h*.04,w*1.08,h*1.08];original=box.slice();clearPick();view();draw()
+ const [x,y,w,h]=data.bounds[scope()];
+ box=[x-w*.04,y-h*.04,w*1.08,h*1.08];original=box.slice();clearPick();view();draw();
 }
 function zoom(factor){
- const f=Math.min(original[2]*1.4,Math.max(original[2]/15,box[2]*factor))/box[2];
- box=[box[0]+box[2]*(1-f)/2,box[1]+box[3]*(1-f)/2,box[2]*f,box[3]*f];view();if(activity)draw();
+ const f=Math.min(original[2]*1.4,Math.max(original[2]/30,box[2]*factor))/box[2];
+ box=[box[0]+box[2]*(1-f)/2,box[1]+box[3]*(1-f)/2,box[2]*f,box[3]*f];
+ view();if(activity)draw();
 }
-function draw(){
- const daily=mode===3;
- byId("time").hidden=!daily;
- [...byId("modes").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===mode));
- const units=series[mode],ranges=data.legends[mode];
- byId("units").textContent=activity?"Departures per station · Circle area shows daily count":units;
- const swatch=(color,label)=>'<span><i style="background:'+color+'"></i>'+label+'</span>';
- byId("key").innerHTML=activity?"":ranges.map((label,i)=>swatch(colors[i+(mode===1||mode===2?1:0)],label)).join("")+
-  (daily?"":swatch("repeating-linear-gradient(45deg,#243c4d 0 3px,#77919c 3px 4px)","Ineligible / missing"));
- byId("caption").textContent=activity?"Station activity varies across the month. Stations with zero starts on the selected day have no circle.":
- ["Colors compare tract density across the five boroughs, separating zeros from positive quartiles.",
- "Income groups use citywide quartiles. Hatched tracts lack an estimate or fall outside the residential sample.",
- "Citywide quartiles show where households without a vehicle are most common.",
- "Daily totals include all NYC tracts and use fixed count ranges throughout the month."][mode];
- const total=data.totals[select.value][slider.value-1];
- const ratio=Math.min(map.clientWidth/box[2],map.clientHeight/box[3])||1;
- data.rows.forEach((row,i)=>{
-  const mark=marks[i], count=row.days[slider.value-1];
-  const show=select.value==="NYC"||row.borough===select.value;
-  if(activity){
-   mark.setAttribute("r",show?data.radii[count]/ratio:0);
-  }else{
-   const index=daily?row.bands[slider.value-1]:row.classes[mode];
-   mark.setAttribute("fill",!show?"#203b4d":index<0?"url(#na)":colors[index+(mode===1||mode===2?1:0)]);
-   mark.style.pointerEvents=show?"auto":"none";
+function openCell(el){
+ const cell=rows[el.dataset.i];
+ const [x,y]=cell.xy;
+ const factor=kmPixels()/Math.max(105,kmPixels());
+ const w=box[2]*factor,h=box[3]*factor;
+ box=[x+6.25-w/2,y+6.25-h/2,w,h];
+ mode=0;clearPick();view();draw();map.focus({preventScroll:true});
+ if(cell.days[slider.value-1]===0)byId("hint").textContent="No starts in the selected cell today";
+}
+const swatch=(color,label)=>'<span><i style="background:'+color+'"></i>'+label+'</span>';
+function renderActivity(day){
+ const useGrid=mode===1||(mode===0&&kmPixels()<36);
+ if(grid!==useGrid||gridScope!==scope())clearPick();
+ grid=useGrid;
+ rows=grid?data.grid[scope()]:data.rows;
+ if(gridScope!==scope()){
+  cells.replaceChildren(...data.grid[scope()].map(({xy},i)=>
+    makeMark("rect",{x:xy[0],y:xy[1],width:12.5,height:12.5},i)));
+  gridScope=scope();
+ }
+ cells.style.display=grid?"":"none";dots.style.display=grid?"none":"";
+ marks=Array.from((grid?cells:dots).children);
+ const empty=!data.grid[scope()].length;
+ const zoomScale=Math.min(2.2,Math.max(.66,Math.sqrt(kmPixels()/25)));
+ const radius=n=>data.radii[n]*zoomScale;
+ const px=ratio();
+ rows.forEach((row,i)=>{
+  if(grid)marks[i].setAttribute("fill",gridColors[row.bands[day]]);
+  else{
+   const visible=scope()==="NYC"||row.borough===scope();
+   marks[i].setAttribute("r",visible?radius(row.days[day])/px:0);
   }
  });
- byId("day").textContent="Sep "+slider.value;
- byId("total").textContent=total.toLocaleString("en-US")+" starts";
- if(selected)inspect(selected);
- stationKey();
+ byId("units").textContent=empty?"No stations observed this month":
+  grid?"Daily departures per 1 km² cell":"Daily departures per station · Circle area shows count";
+ byId("key").innerHTML=empty?"":grid?data.gridLabels.map((label,i)=>swatch(gridColors[i],label)).join(""):
+  [50,250,1000].map(n=>{
+   const size=radius(n)*2;
+   return '<span><i style="border-radius:50%;border:0;background:#ffae55;width:'+size+'px;height:'+size+'px"></i>'+number(n)+'</span>';
+  }).join("");
+ byId("caption").textContent=scope()+" · "+(empty?"No departures were recorded at matched stations.":
+  grid?"Squares include only stations in this area. Unshaded land has no observed station.":
+  "Only stations with departures on the selected day have circles.");
+ byId("hint").textContent=empty?"":grid?"Select a cell to see stations":"Select a station · Drag to pan";
 }
-function stationKey(){
- if(!activity)return;
- byId("key").innerHTML=[50,250,1000].map(n=>{
-  const size=data.radii[n]*2;
-  return '<span><i style="border-radius:50%;border:0;background:#ffae55;width:'+size+'px;height:'+size+'px"></i>'+n+'</span>';
- }).join("")+(select.value==="Staten Island"?"No stations observed this month":"");
+function renderCoverage(day){
+ const daily=mode===3;
+ byId("units").textContent=units[mode];
+ const offset=mode===1||mode===2?1:0;
+ byId("key").innerHTML=data.legends[mode].map((label,i)=>swatch(colors[i+offset],label)).join("")+
+  (daily?"":swatch("repeating-linear-gradient(45deg,#243c4d 0 3px,#a3bac6 3px 4px)","Ineligible / missing"));
+ byId("caption").textContent=scope()+" · "+[
+  "Positive densities use citywide quartiles. Breaks are rounded.",
+  "Citywide income quartiles. Hatching marks missing estimates or ineligible tracts.",
+  "Citywide quartiles show the share of households without a vehicle.",
+  "Totals cover all matched stations in this area, including nonresidential tracts."][mode];
+ byId("hint").textContent="Select a tract · Drag to pan";
+ rows.forEach((row,i)=>{
+  const show=scope()==="NYC"||row.borough===scope();
+  const index=daily?row.bands[day]:row.classes[mode];
+  land[i].setAttribute("fill",!show?"#203b4d":index<0?"url(#na)":colors[index+offset]);
+  land[i].style.pointerEvents=show?"auto":"none";
+ });
+}
+function draw(){
+ const day=slider.value-1;
+ byId("time").hidden=!activity&&mode!==3;
+ [...byId("modes").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===mode));
+ if(activity)renderActivity(day);else renderCoverage(day);
+ const title=activity?(grid?"Daily departures by grid cell":"Daily station departures"):titles[mode]+" by tract";
+ const heading=title+" · "+scope();
+ byId("title").textContent=heading;document.title=heading+" · September 2025";
+ byId("day").textContent="Sep "+slider.value;
+ byId("total").textContent=number(data.totals[scope()][day])+" starts";
+ slider.setAttribute("aria-valuetext",byId("day").textContent+", "+byId("total").textContent);
+ if(selected)inspect(selected);
 }
 function stop(){clearInterval(timer);timer=null;byId("play").textContent="Play"}
 byId("play").onclick=()=>{
@@ -140,20 +207,46 @@ select.onchange=reset;
 byId("zoom").children[0].onclick=()=>zoom(.65);
 byId("zoom").children[1].onclick=()=>zoom(1/.65);
 byId("zoom").children[2].onclick=reset;
-map.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,box:box.slice(),target:e.target};map.setPointerCapture(e.pointerId)};
+// A wider touch target leaves the proportional symbols and station locations intact.
+function featureAt(e){
+ if(!activity||grid||e.target.parentNode===dots)return e.target;
+ const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse());
+ let closest=null, distance=(e.pointerType==="mouse"?5:13)/ratio();
+ for(const mark of marks){
+  if(!mark.r.baseVal.value)continue;
+  const d=Math.hypot(point.x-mark.cx.baseVal.value,point.y-mark.cy.baseVal.value);
+  if(d<distance){distance=d;closest=mark}
+ }
+ return closest;
+}
+map.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,box:box.slice(),target:featureAt(e)};map.setPointerCapture(e.pointerId)};
 map.onpointermove=e=>{
- if(!drag){if(!pinned&&e.pointerType==="mouse")inspect(e.target);return}
+ if(!drag){if(!pinned&&e.pointerType==="mouse")inspect(featureAt(e));return}
  const ratio=Math.min(map.clientWidth/box[2],map.clientHeight/box[3]);
  box[0]=drag.box[0]-(e.clientX-drag.x)/ratio;box[1]=drag.box[1]-(e.clientY-drag.y)/ratio;view()
 };
 map.onpointerup=e=>{
  if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5){
-  if(pinned&&selected===drag.target)clearPick();else{inspect(drag.target);pinned=!!selected}
+  if(grid&&drag.target?.parentNode===cells)openCell(drag.target);else if(pinned&&selected===drag.target)clearPick();else{inspect(drag.target);pinned=!!selected}
  }
  drag=null
 };
 map.onpointercancel=()=>drag=null;map.onpointerleave=()=>{if(!pinned)clearPick()};
 map.onkeydown=e=>{
+ if(e.key==="Enter"&&grid&&selected){e.preventDefault();openCell(selected);return}
+ if(e.key==="["||e.key==="]"){
+  e.preventDefault();
+  const direction=e.key==="]"?1:-1;
+  const start=selected?+selected.dataset.i:direction===1?-1:0;
+  for(let j=1;j<=marks.length;j++){
+   const el=marks[(start+j*direction+marks.length)%marks.length];
+   const r=el.getBoundingClientRect(),m=map.getBoundingClientRect();
+   if(el.style.pointerEvents!=="none"&&r.width&&r.right>m.left&&r.left<m.right&&r.top<m.bottom&&r.bottom>m.top){
+    inspect(el);pinned=true;break;
+   }
+  }
+  return;
+ }
  const step=box[2]/8;
  const moves={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]};
  if(moves[e.key]){e.preventDefault();box[0]+=moves[e.key][0];box[1]+=moves[e.key][1];view()}

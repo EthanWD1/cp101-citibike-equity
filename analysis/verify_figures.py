@@ -70,7 +70,15 @@ def verify():
     for record in data["scatter_panels"]:
         group = eligible.dropna(subset=[record["variable"],record["metric"]])
         density = record["metric"] == "stations_per_km2"
-        scatter_ok.append(record["plotted_tracts"] == record["correlation_tracts"] == len(group)
+        bins = []
+        if density:
+            field = record["variable"]
+            upper = 250000 if field == "income" else 1
+            zeros = group.loc[group.observed_stations.eq(0), field]
+            bins = np.histogram(zeros, bins=np.linspace(0, upper, 11))[0].tolist()
+        scatter_ok.append(record["zero_bins"] == bins
+                          and record["point_tracts"] + sum(bins) == len(group)
+                          and record["plotted_tracts"] == record["correlation_tracts"] == len(group)
                           and record["all_values_in_range"]
                           and record["zero_station_tracts"] == (int(group.observed_stations.eq(0).sum()) if density else 0)
                           and record["censored_income_tracts"] == (int(group.income_censored.sum()) if record["variable"] == "income" else 0))

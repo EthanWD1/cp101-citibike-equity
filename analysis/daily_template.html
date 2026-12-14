@@ -1,0 +1,41 @@
+<h3>Daily departures by rider type</h3>
+<div class="sub">Departures per day · Shaded bands mark weekends</div>
+<div id="trend" role="slider" tabindex="0" aria-label="September day, use arrow keys to explore departures" aria-valuemin="1" aria-valuemax="30">
+<svg viewBox="0 0 30 180000" preserveAspectRatio="none" aria-hidden="true">%%PLOT%%</svg>
+%%LABELS%%
+<div id="cursor"><i class="member"></i><i class="casual"></i></div>
+</div>
+<div class="month">September 2025</div>
+<div id="reader"><strong id="when"></strong><span class="member"></span><span class="casual"></span><b id="sum"></b></div>
+<figcaption>Casual riders averaged %%WEEKEND%% departures per weekend day and %%WEEKDAY%% per weekday.</figcaption>
+<p class="source">Citi Bike · TIGER/Line 2024 · All matched NYC stations · k = 1,000</p>
+<script>
+(()=>{
+ const days=%%DAYS%%;
+ const plot=document.getElementById("trend"), cursor=document.getElementById("cursor");
+ let index=25;
+ function select(i){
+  index=Math.max(0,Math.min(29,i));
+  const row=days[index], text=n=>n.toLocaleString("en-US");
+  cursor.style.left=(index+.5)/.3+"%";
+  document.getElementById("when").textContent=row.date;
+  for(const key of ["member","casual"]){
+   cursor.querySelector("."+key).style.bottom=row[key]/1800+"%";
+   document.querySelector("#reader ."+key).textContent=(key==="member"?"Member ":"Casual ")+text(row[key]);
+  }
+  document.getElementById("sum").textContent="Total "+text(row.total);
+  plot.setAttribute("aria-valuenow",index+1);
+  plot.setAttribute("aria-valuetext",Array.from(document.getElementById("reader").children).map(el=>el.textContent).join(", "));
+ }
+ function point(event){
+  const bounds=plot.getBoundingClientRect();
+  select(Math.floor(30*(event.clientX-bounds.left)/bounds.width));
+ }
+ plot.onpointerdown=point;plot.onpointermove=point;
+ plot.onkeydown=e=>{
+  const target={ArrowLeft:index-1,ArrowRight:index+1,ArrowUp:index+1,ArrowDown:index-1,Home:0,End:29};
+  if(Object.hasOwn(target,e.key)){e.preventDefault();select(target[e.key])}
+ };
+ select(index);
+})();
+</script>
