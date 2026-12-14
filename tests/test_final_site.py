@@ -80,5 +80,17 @@ class FinalSiteTests(unittest.TestCase):
             subset = groups[(groups.scope == "NYC") & (groups.variable == variable)].sort_values("quartile")
             expected = [(str(r[count]), f"{100*r[value]/limit:.4f}", format(r[value], fmt))
                         for _, r in subset.iterrows()]
-            actual = re.findall(r'<small>(\d+) tracts.*?width:([\d.]+)%.*?<b>([\d.,]+)', chart)
+            if variable == "no_vehicle_share":
+                bars = re.findall(r'width:([\d.]+)%"></div></div><b>([\d.]+)%</b>', chart)
+                counts = re.findall(r'<td>(\d+) of (\d+)</td>', chart)
+                actual = [(n, w, pct) for (_, n), (w, pct) in zip(counts, bars, strict=True)]
+                self.assertEqual([int(missing) for missing, _ in counts],
+                                 (subset.tracts - subset.served_tracts).tolist())
+                self.assertEqual(chart.count('class="vrow"'), 4)
+                self.assertIn('<details><summary>Group ranges and tract counts</summary>', chart)
+                thresholds = json.loads((PROCESSED / "validation.json").read_text())["quartile_thresholds"]
+                for cut in thresholds[variable]:
+                    self.assertEqual(chart.count(f"{cut:.1%}"), 2)
+            else:
+                actual = re.findall(r'<small>(\d+) tracts.*?width:([\d.]+)%.*?<b>([\d.,]+)', chart)
             self.assertEqual(actual, expected)
