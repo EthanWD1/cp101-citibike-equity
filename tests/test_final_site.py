@@ -1,4 +1,5 @@
 """Compare the published map frames and the report charts with the project tables."""
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -27,6 +28,14 @@ class FinalSiteTests(unittest.TestCase):
         cls.points = read_map("activity.html")
         cls.daily = pd.read_csv(PROCESSED / "station_daily_departures.csv",
                                 dtype={"station_id": str, "GEOID": str}).dropna(subset=["GEOID"])
+
+    def test_map_links_track_published_files(self):
+        report = Path("docs/index.html").read_text()
+        for name in ("coverage.html", "activity.html"):
+            version = sha256((Path("docs") / name).read_bytes()).hexdigest()[:12]
+            url = f"{name}?v={version}"
+            self.assertIn(f'<iframe src="{url}"', report)
+            self.assertIn(f'<a href="{url}"', report)
 
     def test_frames_by_station_and_tract(self):
         for config, key in [(self.tracts, "GEOID"), (self.points, "station_id")]:

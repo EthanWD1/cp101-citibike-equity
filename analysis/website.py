@@ -1,4 +1,5 @@
 """Build the offline charts and publish them beside the interactive maps."""
+from hashlib import sha256
 from pathlib import Path
 import json
 import shutil
@@ -96,12 +97,15 @@ def line_chart(daily):
 def build_website():
     build_maps()
     SITE.mkdir(exist_ok=True)
+    page = Path("analysis/report_template.html").read_text()
     for name in ["coverage.html", "activity.html"]:
         shutil.copyfile(FIGURES / name, SITE / name)
+        # Refresh both the embed and the standalone link when the map changes.
+        version = sha256((SITE / name).read_bytes()).hexdigest()[:12]
+        page = page.replace(f'"{name}"', f'"{name}?v={version}"')
     groups = pd.read_csv(PROCESSED / "quartile_comparisons.csv")
     cuts = json.loads((PROCESSED / "validation.json").read_text())["quartile_thresholds"]
     daily = pd.read_csv(PROCESSED / "station_daily_departures.csv", dtype={"GEOID": str})
-    page = Path("analysis/report_template.html").read_text()
     for field in ["no_vehicle_share", "income"]:
         page = page.replace("%%" + field + "%%", bar_chart(groups, field, cuts[field]))
     page = page.replace("%%daily%%", line_chart(daily))
