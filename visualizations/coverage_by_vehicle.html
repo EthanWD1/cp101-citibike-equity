@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where does Citi Bike reach? | New York City, September 2025</title>
+<meta name="description" content="Explore where New Yorkers could find Citi Bike stations and how busy those stations were across all five boroughs in September 2025.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122d3f;--paper:#f9f8f3;--blue:#1359bf;--line:#cdd6d7;--muted:#475e69}
+body{margin:0;color:var(--ink);background:var(--paper);font:18px/1.58 Arial,sans-serif}
+header,main,footer{width:min(1260px,91%);margin:auto}
+header,nav,.mark,figcaption,.end{display:flex;align-items:center;justify-content:space-between;gap:22px}
+header{border-bottom:1px solid var(--line);padding:21px 0;font-size:14px}
+.mark{font-weight:700;font-size:16px;gap:10px;letter-spacing:-.4px}
+.mark span{background:var(--blue);color:white;border-radius:20px;padding:4px 12px;font-size:14px;letter-spacing:.05em}
+a{color:var(--blue);text-underline-offset:4px}nav a,.mark{text-decoration:none;color:var(--ink)}
+nav a:hover{text-decoration:underline}
+nav a:last-child{color:var(--blue);font-weight:600}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.052em;line-height:1.02;text-wrap:balance}
+h1{font-size:clamp(60px,6.3vw,95px);margin:24px 0}em{color:var(--blue)}
+h2{font-size:clamp(36px,3.55vw,56px);margin:0 0 25px}
+h3{font-size:21px;line-height:1.28;letter-spacing:-.4px}
+p+p,h3+p,p+h3,details+p{margin-top:16px}
+.eyebrow,.num{color:var(--blue);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.eyebrow{margin-bottom:20px}
+.hero,.split{display:grid;grid-template-columns: .88fr 1.12fr;gap:5%;align-items:center}
+.hero{padding:42px 0 52px}.lead{font-size:clamp(20px,1.6vw,24px);line-height:1.43;letter-spacing:-.35px}
+.byline{margin:24px 0;font-size:14px;font-weight:600}
+.prompt{padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:16px}
+iframe{display:block;width:100%;height:clamp(580px,47vw,670px);border:0;border-radius:12px;background:#102c40}
+figcaption,.source{font-size:14px;line-height:1.45;color:var(--muted)}figcaption{align-items:flex-start;margin-top:13px;gap:12px}
+figcaption a{white-space:nowrap;font-weight:600}.num{display:block;margin-bottom:4px}
+section{padding:55px 0;border-top:1px solid var(--line)}
+.prose{max-width:795px;margin:auto}.prose p{max-width:74ch}
+.story{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5%;align-items:start}
+.chart{background:white;border:1px solid var(--line);border-radius:12px;padding:clamp(15px,2.2vw,32px)}
+.plot{font-size:15px}.sub{font-size:14px;color:var(--muted);margin:6px 0 22px}
+.row{display:grid;grid-template-columns:130px 1fr 55px;align-items:center;gap:10px;margin-top:16px;font-variant-numeric:tabular-nums}
+.row small,.ticks{display:block;color:var(--muted);font-size:12px}
+.row b{text-align:right}.track{background:#eff2f4;height:23px}.track div{height:100%;background:#007d77}
+.income .track div{background:var(--blue)}.ticks{display:flex;justify-content:space-between}
+.source{font-size:12px;margin-top:15px}.chart figcaption{border-top:1px solid var(--line);padding-top:14px}
+.follow{margin-top:24px}.chart+.chart{margin-top:24px}
+details{margin-top:14px;border-top:1px solid var(--line);padding:14px 0 0}
+summary{font-weight:600;cursor:pointer;font-size:17px;color:var(--blue)}
+details p{font-size:16px;margin-top:14px}
+code{font-size:.88em;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);padding:28px 0 50px;font-size:14px;line-height:1.7}footer a{margin-right:16px;display:inline-block}
+.end{margin-top:26px;align-items:baseline}#methods h3{margin-top:25px}
+@media(max-width:1000px){body{font-size:17px}.hero,.split{grid-template-columns: .8fr 1.2fr;gap:3%}.story{gap:3%}.row{grid-template-columns:112px 1fr 49px;gap:6px;font-size:13px}nav{gap:13px}.hero{padding-top:28px}iframe{height:625px}.chart{padding:16px}}
+@media(max-width:820px){header{flex-wrap:wrap;gap:12px;padding:14px 0}nav{font-size:13px;gap:16px;flex-wrap:wrap}.hero,.split,.story{display:flex;flex-direction:column;align-items:stretch;gap:24px}.hero{padding:32px 0}section{padding:36px 0}h1{font-size:clamp(52px,10vw,73px);margin:14px 0}.byline{margin:18px 0}.eyebrow{margin-bottom:13px}iframe{height:590px}.end{flex-wrap:wrap;gap:8px}.row{grid-template-columns:111px 1fr 48px}.plot h3{font-size:19px}figcaption{font-size:13px}}
+@media(max-width:430px){nav{gap:11px;font-size:12px}.row{font-size:12px;grid-template-columns:103px 1fr 41px}.ticks{font-size:10px}.chart{padding:12px}iframe{height:565px}.mark{font-size:15px}}
+</style></head><body><main style="max-width:700px;padding:30px 0"><figure class="chart"><span class="num">Figure 2 · NYC, September 2025</span><div class="plot"><h3>Tracts without an observed station</h3><div class="sub">Households without a vehicle</div><div class="row"><div>≤ 27.9%<small>558 tracts</small></div><div class="track"><div style="width:95.5197%"></div></div><b>95.5%</b></div><div class="row"><div>27.9%–50.8%<small>558 tracts</small></div><div class="track"><div style="width:76.8817%"></div></div><b>76.9%</b></div><div class="row"><div>50.8%–69.8%<small>557 tracts</small></div><div class="track"><div style="width:45.0628%"></div></div><b>45.1%</b></div><div class="row"><div>> 69.8%<small>558 tracts</small></div><div class="track"><div style="width:21.8638%"></div></div><b>21.9%</b></div><div class="row"><div></div><div class="ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div></div></div>
+<figcaption>From the lowest to highest no-vehicle group, the share of tracts without a station fell from 95.5% to 21.9%.</figcaption><p class="source">Citi Bike · ACS 2020–24 · TIGER/Line 2024 · Citywide quartiles, rounded labels</p></figure></main></body></html>

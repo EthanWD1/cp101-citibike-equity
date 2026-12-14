@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Citi Bike in New York City · September 2025</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102c40;color:white;font:14px Arial,sans-serif;--accent:#a9edbd}main{max-width:1300px;margin:auto;display:flex;flex-direction:column;height:100dvh;min-height:480px;padding:18px 20px 13px;gap:10px}
+h1{font-size:19px;line-height:1.22;letter-spacing:-.3px;margin:0}p{margin:0}button,select{font:inherit;color:white;border:1px solid #567283;border-radius:5px;background:#18394d;padding:7px 10px;cursor:pointer}button:hover,button[aria-pressed=true]{background:var(--accent);color:#102c40;border-color:var(--accent)}button:focus-visible,select:focus-visible,input:focus-visible,svg:focus-visible{outline:3px solid #f6d083}
+.bar,.controls,#key,.date{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bar{justify-content:space-between}.controls{gap:5px}.controls button{font-size:13px}
+#scene{position:relative;flex:1;min-height:190px;overflow:hidden}svg{width:100%;height:100%;position:absolute;touch-action:none;cursor:grab}svg:active{cursor:grabbing}
+#land path{stroke:#102c40;stroke-width:.35;fill-rule:evenodd;vector-effect:non-scaling-stroke}#coast path{stroke:#91adbc;stroke-width:.65;fill:none;vector-effect:non-scaling-stroke}#labels,#coast{pointer-events:none}
+#labels text{fill:white;font:600 16px Arial;paint-order:stroke;stroke:#102c40;stroke-width:4;stroke-linejoin:round;text-anchor:middle}
+#land path.pick,#dots circle.pick{stroke:white;stroke-width:2;vector-effect:non-scaling-stroke}#dots circle{fill:#ffae55;fill-opacity:.74;stroke:#512a13;stroke-width:.2;vector-effect:non-scaling-stroke}
+#zoom{display:grid;gap:4px;position:absolute;top:6px;right:0}#zoom button{width:36px;font-size:19px;padding:5px}#readout{background:#091f30ee;font-size:13px;line-height:1.5;padding:10px 13px;position:absolute;bottom:5px;left:0;border-radius:5px;pointer-events:none;max-width:96%}#readout b{color:var(--accent)}
+#hint,footer{color:#c3d4dc;font-size:12px;line-height:1.35}#hint{position:absolute;bottom:0;left:0;pointer-events:none}
+#key{gap:6px 12px;font-size:12px}#key span{display:inline-flex;gap:5px;align-items:center}i{width:15px;height:12px;border:1px solid #ffffff50;display:inline-block}#units{font-weight:600;font-size:13px;margin-bottom:6px}
+.date{flex-wrap:nowrap}input{min-width:45px;flex:1;accent-color:var(--accent)}output{min-width:94px;font-weight:bold}#total{font-size:13px;font-variant-numeric:tabular-nums;color:var(--accent)}[hidden]{display:none!important}
+footer{border-top:1px solid #395468;padding-top:8px}#scale{position:absolute;right:5px;bottom:6px;font-size:11px;text-align:center;border-bottom:2px solid white;padding-bottom:3px}
+@media(max-width:520px){main{padding:12px;gap:8px}h1{font-size:16px}button,select,.controls button{font-size:12px;padding:7px 6px}#key{font-size:11px;gap:4px 7px}#hint{font-size:11px}footer{font-size:11px}#total{font-size:11px}output{min-width:60px;font-size:12px}.bar{gap:5px}#labels text{font-size:20px}}
+</style></head><body>
+<main>
+<div class="bar"><h1 id="title"></h1><select aria-label="Borough" id="borough"></select></div>
+<div id="modes" class="controls"></div>
+<div id="scene">
+<svg id="map" tabindex="0" aria-label="New York City map. Drag to pan, use plus or minus to zoom and arrow keys to move. Select an area for details.">
+<defs><pattern id="na" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#243c4d"/><path d="M0 0L5 5" stroke="#77919c" stroke-width="1"/></pattern></defs>
+<g id="land">%%LAND%%</g><g id="coast">%%OUTLINES%%</g><g id="dots"></g>
+<g id="labels"><text x="451" y="114">Bronx</text><text x="195" y="213">Manhattan</text><path d="M240 217L300 234" stroke="white" stroke-width="1.5"/><text x="492" y="320">Queens</text><text x="343" y="410">Brooklyn</text><text x="129" y="523">Staten Island</text></g></svg>
+<div id="zoom"><button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button><button aria-label="Reset map">↺</button></div>
+<p id="hint"></p><div id="scale"></div><div id="readout" hidden></div>
+</div>
+<div><div id="units"></div><div id="key"></div></div>
+<div class="date" id="time"><button id="play">Play</button><output id="day"></output><input id="slider" aria-label="September day" type="range" min="1" max="30" value="1"><span id="total"></span></div>
+<footer><p id="caption"></p><p>NYC · September 2025 · Citi Bike trips, 2020–24 ACS, 2024 TIGER/Line · North up</p></footer>
+</main>
+<script>
+const data=%%CONFIG%%;
+const byId=id=>document.getElementById(id);
+const activity=data.kind==="activity", map=byId("map"), select=byId("borough"), slider=byId("slider");
+const names=["Stations","Income","No vehicle","Daily departures"];
+const colors=["#485f70","#c3f6cb","#60d9bd","#17a5ae","#3573e5"];
+const series=["Observed stations per km² of land","Median household income · 2024 dollars",
+ "Households without a vehicle","Daily departures per tract"];
+let mode=activity?3:0, box, original, timer, selected, drag, pinned=false;
+byId("title").textContent=activity?"Daily station departures":"Station coverage by tract";
+document.title=byId("title").textContent+" · NYC, September 2025";
+byId("hint").textContent=activity?"Select a station · Drag to pan":"Select a tract · Drag to pan";
+for(const scope of Object.keys(data.bounds))select.add(new Option(scope==="NYC"?"All boroughs":scope,scope));
+const land=[...byId("land").children];
+let marks=land;
+if(activity){
+ land.forEach(el=>el.setAttribute("fill","#344f62"));
+ byId("land").style.pointerEvents="none";
+ marks=data.rows.map((row,i)=>{
+  const circle=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  circle.setAttribute("cx",row.xy[0]);circle.setAttribute("cy",row.xy[1]);circle.dataset.i=i;
+  byId("dots").append(circle);return circle;
+ });
+}else{
+ names.forEach((name,i)=>{
+  const button=document.createElement("button");button.textContent=name;
+  button.onclick=()=>{stop();clearPick();mode=i;draw()};byId("modes").append(button);
+ });
+}
+function clearPick(){
+ if(selected)selected.classList.remove("pick");
+ selected=null;pinned=false;byId("readout").hidden=true;byId("hint").hidden=false;
+}
+function inspect(el){
+ if(!el?.dataset.i){clearPick();return}
+ if(selected)selected.classList.remove("pick");
+ selected=el;el.classList.add("pick");
+ const row=data.rows[el.dataset.i];
+ let detail=activity?"Tract "+row.tract:row.eligible?
+  row.count+" stations · "+row.density+" per km²<br>Income "+row.income+" · No vehicle "+row.vehicle:"Outside residential sample";
+ if(mode===3)detail+="<br>Sep "+slider.value+" · "+row.days[slider.value-1].toLocaleString("en-US")+" departures";
+ byId("readout").innerHTML="<b>"+row.name+"</b><br>"+detail;
+ byId("readout").hidden=false;byId("hint").hidden=true;
+}
+function scale(){
+ const ratio=Math.min(map.clientWidth/box[2],map.clientHeight/box[3]);
+ const km=[10,5,2,1,.5,.25].find(n=>n*12.5*ratio<=90)||.1;
+ byId("scale").style.width=km*12.5*ratio+"px";byId("scale").textContent=km+" km";
+ byId("labels").style.display=select.value==="NYC"&&box[2]>=original[2]*.85?"":"none";
+}
+function view(){map.setAttribute("viewBox",box.join(" "));scale()}
+function reset(){
+ const [x,y,w,h]=data.bounds[select.value];box=[x-w*.04,y-h*.04,w*1.08,h*1.08];original=box.slice();clearPick();view();draw()
+}
+function zoom(factor){
+ const f=Math.min(original[2]*1.4,Math.max(original[2]/15,box[2]*factor))/box[2];
+ box=[box[0]+box[2]*(1-f)/2,box[1]+box[3]*(1-f)/2,box[2]*f,box[3]*f];view();if(activity)draw();
+}
+function draw(){
+ const daily=mode===3;
+ byId("time").hidden=!daily;
+ [...byId("modes").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===mode));
+ const units=series[mode],ranges=data.legends[mode];
+ byId("units").textContent=activity?"Departures per station · Circle area shows daily count":units;
+ const swatch=(color,label)=>'<span><i style="background:'+color+'"></i>'+label+'</span>';
+ byId("key").innerHTML=activity?"":ranges.map((label,i)=>swatch(colors[i+(mode===1||mode===2?1:0)],label)).join("")+
+  (daily?"":swatch("repeating-linear-gradient(45deg,#243c4d 0 3px,#77919c 3px 4px)","Ineligible / missing"));
+ byId("caption").textContent=activity?"Station activity varies across the month. Stations with zero starts on the selected day have no circle.":
+ ["Colors compare tract density across the five boroughs, separating zeros from positive quartiles.",
+ "Income groups use citywide quartiles. Hatched tracts lack an estimate or fall outside the residential sample.",
+ "Citywide quartiles show where households without a vehicle are most common.",
+ "Daily totals include all NYC tracts and use fixed count ranges throughout the month."][mode];
+ const total=data.totals[select.value][slider.value-1];
+ const ratio=Math.min(map.clientWidth/box[2],map.clientHeight/box[3])||1;
+ data.rows.forEach((row,i)=>{
+  const mark=marks[i], count=row.days[slider.value-1];
+  const show=select.value==="NYC"||row.borough===select.value;
+  if(activity){
+   mark.setAttribute("r",show?data.radii[count]/ratio:0);
+  }else{
+   const index=daily?row.bands[slider.value-1]:row.classes[mode];
+   mark.setAttribute("fill",!show?"#203b4d":index<0?"url(#na)":colors[index+(mode===1||mode===2?1:0)]);
+   mark.style.pointerEvents=show?"auto":"none";
+  }
+ });
+ byId("day").textContent="Sep "+slider.value;
+ byId("total").textContent=total.toLocaleString("en-US")+" starts";
+ if(selected)inspect(selected);
+ stationKey();
+}
+function stationKey(){
+ if(!activity)return;
+ byId("key").innerHTML=[50,250,1000].map(n=>{
+  const size=data.radii[n]*2;
+  return '<span><i style="border-radius:50%;border:0;background:#ffae55;width:'+size+'px;height:'+size+'px"></i>'+n+'</span>';
+ }).join("")+(select.value==="Staten Island"?"No stations observed this month":"");
+}
+function stop(){clearInterval(timer);timer=null;byId("play").textContent="Play"}
+byId("play").onclick=()=>{
+ if(timer){stop();return}
+ if(slider.value==="30"){slider.value=1;draw()}
+ byId("play").textContent="Pause";
+ timer=setInterval(()=>{slider.stepUp();draw();if(slider.value==="30")stop()},850);
+};
+slider.oninput=()=>{stop();draw()};
+select.onchange=reset;
+byId("zoom").children[0].onclick=()=>zoom(.65);
+byId("zoom").children[1].onclick=()=>zoom(1/.65);
+byId("zoom").children[2].onclick=reset;
+map.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,box:box.slice(),target:e.target};map.setPointerCapture(e.pointerId)};
+map.onpointermove=e=>{
+ if(!drag){if(!pinned&&e.pointerType==="mouse")inspect(e.target);return}
+ const ratio=Math.min(map.clientWidth/box[2],map.clientHeight/box[3]);
+ box[0]=drag.box[0]-(e.clientX-drag.x)/ratio;box[1]=drag.box[1]-(e.clientY-drag.y)/ratio;view()
+};
+map.onpointerup=e=>{
+ if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5){
+  if(pinned&&selected===drag.target)clearPick();else{inspect(drag.target);pinned=!!selected}
+ }
+ drag=null
+};
+map.onpointercancel=()=>drag=null;map.onpointerleave=()=>{if(!pinned)clearPick()};
+map.onkeydown=e=>{
+ const step=box[2]/8;
+ const moves={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]};
+ if(moves[e.key]){e.preventDefault();box[0]+=moves[e.key][0];box[1]+=moves[e.key][1];view()}
+ if(e.key==="+")zoom(.65);if(e.key==="-")zoom(1/.65);if(e.key==="Escape")reset()
+};
+reset();new ResizeObserver(()=>{scale();if(activity)draw()}).observe(map);
+</script></body></html>

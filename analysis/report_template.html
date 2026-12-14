@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where does Citi Bike reach? | New York City, September 2025</title>
+<meta name="description" content="Explore where New Yorkers could find Citi Bike stations and how busy those stations were across all five boroughs in September 2025.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122d3f;--paper:#f9f8f3;--blue:#1359bf;--line:#cdd6d7;--muted:#475e69}
+body{margin:0;color:var(--ink);background:var(--paper);font:18px/1.58 Arial,sans-serif}
+header,main,footer{width:min(1260px,91%);margin:auto}
+header,nav,.mark,figcaption,.end{display:flex;align-items:center;justify-content:space-between;gap:22px}
+header{border-bottom:1px solid var(--line);padding:21px 0;font-size:14px}
+.mark{font-weight:700;font-size:16px;gap:10px;letter-spacing:-.4px}
+.mark span{background:var(--blue);color:white;border-radius:20px;padding:4px 12px;font-size:14px;letter-spacing:.05em}
+a{color:var(--blue);text-underline-offset:4px}nav a,.mark{text-decoration:none;color:var(--ink)}
+nav a:hover{text-decoration:underline}
+nav a:last-child{color:var(--blue);font-weight:600}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.052em;line-height:1.02;text-wrap:balance}
+h1{font-size:clamp(60px,6.3vw,95px);margin:24px 0}em{color:var(--blue)}
+h2{font-size:clamp(36px,3.55vw,56px);margin:0 0 25px}
+h3{font-size:21px;line-height:1.28;letter-spacing:-.4px}
+p+p,h3+p,p+h3,details+p{margin-top:16px}
+.eyebrow,.num{color:var(--blue);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.eyebrow{margin-bottom:20px}
+.hero,.split{display:grid;grid-template-columns: .88fr 1.12fr;gap:5%;align-items:center}
+.hero{padding:42px 0 52px}.lead{font-size:clamp(20px,1.6vw,24px);line-height:1.43;letter-spacing:-.35px}
+.byline{margin:24px 0;font-size:14px;font-weight:600}
+.prompt{padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:16px}
+iframe{display:block;width:100%;height:clamp(580px,47vw,670px);border:0;border-radius:12px;background:#102c40}
+figcaption,.source{font-size:14px;line-height:1.45;color:var(--muted)}figcaption{align-items:flex-start;margin-top:13px;gap:12px}
+figcaption a{white-space:nowrap;font-weight:600}.num{display:block;margin-bottom:4px}
+section{padding:55px 0;border-top:1px solid var(--line)}
+.prose{max-width:795px;margin:auto}.prose p{max-width:74ch}
+.story{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5%;align-items:start}
+.chart{background:white;border:1px solid var(--line);border-radius:12px;padding:clamp(15px,2.2vw,32px)}
+.plot{font-size:15px}.sub{font-size:14px;color:var(--muted);margin:6px 0 22px}
+.row{display:grid;grid-template-columns:130px 1fr 55px;align-items:center;gap:10px;margin-top:16px;font-variant-numeric:tabular-nums}
+.row small,.ticks{display:block;color:var(--muted);font-size:12px}
+.row b{text-align:right}.track{background:#eff2f4;height:23px}.track div{height:100%;background:#007d77}
+.income .track div{background:var(--blue)}.ticks{display:flex;justify-content:space-between}
+.source{font-size:12px;margin-top:15px}.chart figcaption{border-top:1px solid var(--line);padding-top:14px}
+.follow{margin-top:24px}.chart+.chart{margin-top:24px}
+details{margin-top:14px;border-top:1px solid var(--line);padding:14px 0 0}
+summary{font-weight:600;cursor:pointer;font-size:17px;color:var(--blue)}
+details p{font-size:16px;margin-top:14px}
+code{font-size:.88em;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);padding:28px 0 50px;font-size:14px;line-height:1.7}footer a{margin-right:16px;display:inline-block}
+.end{margin-top:26px;align-items:baseline}#methods h3{margin-top:25px}
+@media(max-width:1000px){body{font-size:17px}.hero,.split{grid-template-columns: .8fr 1.2fr;gap:3%}.story{gap:3%}.row{grid-template-columns:112px 1fr 49px;gap:6px;font-size:13px}nav{gap:13px}.hero{padding-top:28px}iframe{height:625px}.chart{padding:16px}}
+@media(max-width:820px){header{flex-wrap:wrap;gap:12px;padding:14px 0}nav{font-size:13px;gap:16px;flex-wrap:wrap}.hero,.split,.story{display:flex;flex-direction:column;align-items:stretch;gap:24px}.hero{padding:32px 0}section{padding:36px 0}h1{font-size:clamp(52px,10vw,73px);margin:14px 0}.byline{margin:18px 0}.eyebrow{margin-bottom:13px}iframe{height:590px}.end{flex-wrap:wrap;gap:8px}.row{grid-template-columns:111px 1fr 48px}.plot h3{font-size:19px}figcaption{font-size:13px}}
+@media(max-width:430px){nav{gap:11px;font-size:12px}.row{font-size:12px;grid-template-columns:103px 1fr 41px}.ticks{font-size:10px}.chart{padding:12px}iframe{height:565px}.mark{font-size:15px}}
+</style></head>
+<body>
+<header>
+<a class="mark" href="#top"><span>NYC</span> Citi Bike study</a>
+<nav aria-label="Report"><a href="#coverage">Coverage</a><a href="#usage">Activity</a><a href="#methods">Methods</a><a href="#reproduce">Reproduce</a><a href="https://github.com/EthanWD1/cp101-citibike-equity">GitHub ↗</a></nav>
+</header>
+<main id="top">
+<div class="hero">
+<div>
+<div class="eyebrow">New York City &nbsp; / &nbsp; September 2025</div>
+<h1>Where does<br><em>Citi Bike</em> reach?</h1>
+<p class="lead">Citywide, income had little relationship with station density. But among tracts with stations, median departures per station were eight times as high in the highest-income group as in the lowest.</p>
+<div class="byline">Timothy Phan and Ethan Deng · UC Berkeley</div>
+<p class="prompt">If you leave the subway and see a Citi Bike dock across the street, does it matter which census tract it’s in? Figure 1 lets you compare station density, income and vehicle availability on the same map.</p>
+</div>
+<figure><iframe src="coverage.html" title="Figure 1. Explore tract station density, income, vehicle availability and daily activity"></iframe>
+<figcaption><div><span class="num">Figure 1</span>Of 2,231 residential tracts, 1,335 (59.8%) had no station in the month’s trip records.</div><a href="coverage.html" target="_blank" rel="noopener">Open map ↗</a></figcaption></figure>
+</div>
+<section id="coverage"><div class="story">
+<div><div class="eyebrow">The planning question</div>
+<h2>How far is the next station?</h2>
+<p>New York City <a href="https://www.nyc.gov/mayors-office/news/2024/12/mayor-adams-major-expansion-citi-bike-service-outer-boroughs-ridership-continues">announced an expansion</a> into the Bronx, Brooklyn and Queens beginning in fall 2025. Where might New Yorkers without cars struggle to reach a bike? City planners and community groups need to know where to check walking routes before proposing new docks.</p>
+<p>How did observed station density and usage vary with median household income and the share of households without a vehicle across NYC census tracts in September 2025, citywide and within each borough?</p></div>
+<div><p>In Figure 1, zero stations can mean very different things. All 35 Manhattan tracts without stations had land within 250 meters of one. In Queens, only 33 of 501 did. On Staten Island, none of 122 did.</p>
+<p>That’s the <strong>modifiable areal unit problem</strong> in practice. Moving a boundary can change the count without moving a bike. Larger districts would combine served and unserved blocks. Tracts give us finer comparisons than boroughs and let us link all three Census tables consistently. Individual blocks lack equivalent income estimates.</p>
+<p>A station may look close but require a long walk to the nearest bridge.</p></div>
+</div></section>
+<section class="story">
+<div><div class="eyebrow">Vehicle availability</div>
+<h2>Coverage follows the share of households without a car</h2>
+<p>We grouped tracts by the share of households without a vehicle. Figure 2 uses bars with a common zero to compare the percentage without a station.</p>
+<p>Almost every tract in the lowest group lacked a station, compared with one in five in the highest. A higher car-free share also tracked greater station density (Spearman’s ρ = 0.59).</p>
+</div>
+<figure class="chart"><span class="num">Figure 2 · NYC, September 2025</span>%%no_vehicle_share%%
+<figcaption>From the lowest to highest no-vehicle group, the share of tracts without a station fell from 95.5% to 21.9%.</figcaption><p class="source">Citi Bike · ACS 2020–24 · TIGER/Line 2024 · Citywide quartiles, rounded labels</p></figure>
+</section>
+<section class="story" id="usage">
+<div><p>Could population density help explain that pattern? Among 2,199 tracts with all five measures, no-vehicle share tracked residents per km² closely (ρ = 0.71). Its correlation with stations per km² was 0.59, compared with 0.55 for stations per 10,000 residents. Smaller land area raises both population and station density for fixed counts. Using residents removes that shared denominator.</p>
+<h2 style="margin-top:30px">Income tells a different story about usage</h2>
+<p>We expected more stations per km² in higher-income areas. The citywide correlation was just 0.05. It was positive in Brooklyn (0.30), negative in the Bronx (−0.53), and weak in Manhattan (0.05) and Queens (−0.13). Staten Island had no variation in coverage to compare.</p>
+<p>Among served tracts, activity tracked income more closely (ρ = 0.61) than car-free share (0.34). Figure 3 compares monthly activity in the 884 served tracts with income estimates. Bar length shows the median for each group.</p></div>
+<div>
+<figure class="chart income"><span class="num">Figure 3 · NYC, September 2025</span>%%income%%
+<figcaption>Median departures per station rose across all four income groups, from 496 to 4,068.</figcaption><p class="source">Citi Bike · ACS 2020–24 · TIGER/Line 2024 · Tracts with stations and income estimates</p></figure>
+<p class="follow">Income and activity rose together in Brooklyn (ρ = 0.60) but moved in opposite directions in the Bronx (−0.27). Assuming wealthier people rode more would be an ecological fallacy. A commuter’s pickup near work counts in the office district.</p>
+</div></section>
+<section class="split">
+<div><div class="eyebrow">A month of departures</div>
+<h2>How busy was each station?</h2>
+<p>To see what monthly totals hide, play Figure 4 or compare September 7 and 26. Zoom in to separate nearby stations. Larger circles show busier stations.</p>
+<p>Citywide starts ranged from 112,308 on September 7 to 201,941 on September 26. Counts include 196,150 monthly departures outside residential tracts. Trips alone can’t tell us how weather, commuting or bike supply contributed.</p>
+<p>Could short-lived stations depress usage? Keeping only stations recorded at either end of a ride in both September 1–7 and 24–30 retained 2,123 of 2,212. Median departures per station across served residential tracts rose from 1,130.5 to 1,161. The income ordering held. This check cannot establish continuous operation.</p></div>
+<figure><iframe src="activity.html" title="Figure 4. Animate daily departures at NYC Citi Bike stations"></iframe>
+<figcaption><div><span class="num">Figure 4</span>Station departures varied across the month, with the highest citywide total on September 26.</div><a href="activity.html" target="_blank" rel="noopener">Open map ↗</a></figcaption></figure>
+</section>
+<section id="methods"><div class="prose">
+<div class="eyebrow">Data, cleaning and methods</div><h2>From rides to neighborhoods</h2>
+<h3>Which trips count?</h3>
+<p><code>aggregate_trips</code> read all six Citi Bike files in chunks, keeping string station IDs and checking ride IDs across files with SQLite. Of 5,287,447 rows, none had missing or duplicate ride IDs or invalid start times. We removed 931 starts outside September to keep a consistent local calendar month. Of 5,286,516 remaining trips, 2,118 lacked both a start ID and usable coordinates. We counted them only in the audit to avoid guessing locations.</p>
+<h3>How did we locate stations?</h3>
+<p><code>load_tracts</code> joined 2020–24 American Community Survey estimates for income (B19013), vehicles (B08201) and population (B01003) to 2024 TIGER/Line tracts by 11-digit GEOID. We excluded 96 tracts with no households from residential comparisons. Eligible tracts also needed positive population and land area for valid rates.</p>
+<p><code>locate_stations</code> used each ID’s most frequent valid coordinate pair across starts and ends. Averaging could put a station between recorded locations. We projected both layers to UTM zone 18N (EPSG:32618), a local grid with meter units suitable for short NYC distances. A left spatial join using point–polygon intersection matched 2,212 of 2,269 stations. We audited the 57 unmatched points separately to avoid moving them across city lines. No boundary ties occurred.</p>
+<h3>How did we compare tracts?</h3>
+<p><code>calculate_metrics</code> counted each departure once at its start station. Coverage divides observed stations by TIGER land km², excluding water. Zero stations means zero density and undefined usage. We calculated departures per station within each served tract, then took the median across tracts so a few busy hubs would have less influence. Pooling departures would give more weight to tracts with many stations.</p>
+<p>We used citywide quartiles so income and vehicle groups mean the same thing across boroughs. Figure 1 separates zeros and divides positive densities into quartiles so extreme values don’t compress the lower range. Fixed daily bands preserve comparisons over time. Spearman’s ρ compares ranks without assuming a straight-line relationship.</p>
+<p><code>boundary_proximity</code> measured straight-line distances from tract land after subtracting Census water polygons. We tested 250 and 500 meters around the <a href="https://brtguide.itdp.org/branch/master/guide/bicycle-and-pedicab-integration/bicycle-systems">300–400 meter station spacing described by ITDP</a>. These thresholds test sensitivity to boundaries. The counts rose from 181 to 225 of 1,335 zero-station tracts. Actual walks start at homes and follow streets.</p>
+</div></section>
+<section><div class="prose"><div class="eyebrow">Limitations and future work</div>
+<h2>Who is missing from the records?</h2>
+<p>Using <a href="https://imstat.org/2019/12/15/xl-files-time-travel-and-dark-data/">David Hand’s dark data categories</a>, we distinguished three problems.</p>
+<p><strong>Known gaps (DD 1).</strong> Missing start IDs undercount local departures. We kept valid starts even when the destination ID was missing (12,865 trips). Casual riders’ missing destination rate exceeded members’ every day (0.532% versus 0.176% overall), biasing arrival counts. Missing endpoints can hide rarely used stations.</p>
+<p><strong>Missing what matters (DD 5).</strong> Someone who found no bikes and walked away leaves no trip. Low activity can understate demand. Availability logs and interviews could reveal failed pickups.</p>
+<p><strong>Measurement uncertainty (DD 10).</strong> The ACS spans five years. We excluded 32 unavailable incomes only from income comparisons to avoid guessing groups. Bias could go either way. We kept 13 estimates capped at $250,000 with unknown precision. Removing 272 tracts with income margins of error above half the estimate shifted the income–density correlation from 0.05 to 0.08.</p>
+<p>Vehicle availability tracked coverage more closely than income did. Income differences were clearer in activity. Planners could inspect routes near tract edges and ask residents farther away which trips they would make. Other seasons could look different.</p>
+</div></section>
+<section id="reproduce"><div class="prose">
+<div class="eyebrow">Reproducibility</div><h2>Run the analysis</h2>
+<p>From the <a href="https://github.com/EthanWD1/cp101-citibike-equity">project repository</a>, install Python 3.13 dependencies with <code>python -m pip install -r requirements.txt</code> and run <code>python main.py</code>. The entry point downloads missing sources, verifies checksums and rebuilds the tables, figures and site. The submission archive includes all inputs for offline use.</p>
+<p>Functions live in <code>analysis/</code>. The <a href="https://github.com/EthanWD1/cp101-citibike-equity/blob/main/data/raw/sources.json">source manifest</a> records original downloads. We checked unique assignments and reconciled 5,284,398 departures across stations, tracts, boroughs and dates. Inspect <a href="https://github.com/EthanWD1/cp101-citibike-equity/tree/main/data/processed">processed tables</a> and <a href="https://github.com/EthanWD1/cp101-citibike-equity/blob/main/docs/feedback_review.md">sensitivity checks</a> for the evidence behind the figures.</p>
+</div></section>
+</main>
+<footer><h3>Sources</h3>
+<a href="https://citibikenyc.com/system-data">Citi Bike trip histories</a>
+<a href="https://www.census.gov/programs-surveys/acs/data/summary-file.2024.html">ACS five-year tables</a>
+<a href="https://www2.census.gov/geo/tiger/TIGER2024/TRACT/">Census tracts</a>
+<a href="https://www2.census.gov/geo/tiger/TIGER2024/AREAWATER/">Area hydrography</a>
+<a href="https://github.com/EthanWD1/cp101-citibike-equity/blob/main/docs/data_dictionary.md">Data dictionary</a>
+<div class="end"><strong>UC Berkeley · CYPLAN 101 · Group 29 · Track B</strong><a href="#top">Back to top ↑</a></div>
+</footer></body></html>

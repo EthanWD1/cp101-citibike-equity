@@ -1,24 +1,46 @@
-# Citi Bike station density and neighborhood mobility
+# Where does Citi Bike reach? Station density and neighborhood mobility in New York City
 
-**Group PAIR · Timothy Phan and Ethan Deng · CYPLAN 101 · Track B**
+**Group 29 (PAIR) · Track B · Timothy Phan and Ethan Deng · UC Berkeley CYPLAN 101**
+
+**[Read the final report on GitHub Pages](https://ethanwd1.github.io/cp101-citibike-equity/)** · [Tract explorer](https://ethanwd1.github.io/cp101-citibike-equity/coverage.html) · [Station departures](https://ethanwd1.github.io/cp101-citibike-equity/activity.html)
 
 How did observed Citi Bike station density and usage vary with median household income and the share of households without a vehicle across New York City census tracts in September 2025, citywide and within each borough?
 
-This repository contains the midterm analysis, a three-page report, an executed notebook, one map, and six charts. It processes the **complete September archive**, including all six CSVs. Findings describe associations between tract characteristics and observed stations/activity; they do not identify riders' household characteristics or estimate causal effects.
+The study covers all five boroughs and all six files in the September archive. Of 2,231 residential tracts, 1,335 had no observed station. The share of households without a vehicle was more closely associated with station density than income was. Among tracts with stations and income estimates, median monthly departures per station ranged from 496 in the lowest income group to 4,068 in the highest. These are neighborhood associations. We cannot identify rider incomes or explain why any specific individual rode.
 
-## Read the deliverables
+## Run the final project
+
+From the extracted submission root or repository root, use Python 3.13 (tested on 3.13.12).
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python main.py
+```
+
+On Windows use `.venv\Scripts\activate`. Allow about 5 GB of free space. The submission ZIP contains all ten original inputs. After installing dependencies the analysis runs offline. A GitHub clone uses `curl` to fetch the two large missing files, the September trip ZIP and national B08201 vehicle table. [Source URLs and SHA-256 hashes](data/raw/sources.json) are included. No API key is needed.
+
+Open **[docs/index.html](docs/index.html)** in a browser. Both maps work locally without an external tile service. Select **Daily departures** on the tract map to play the month. On either map, filter by borough, zoom, drag and select a feature. Day totals include all matched NYC stations. The other tract layers and both bar charts use residential comparisons. The website numbers figures 1–4 independently of the supporting midterm figures.
+
+- `main.py` verifies inputs and runs `analysis/pipeline.py` to regenerate the cleaning ledger, spatial join, tract analysis, robustness checks, 29 CSVs, one GeoPackage and seven supporting PNGs. Allow a few minutes for this step.
+- `analysis/final_maps.py` projects and simplifies the display geometries, generates the SVG paths, daily counts, circle sizes, classes and legends in Python. The inline browser controls in `analysis/map_template.html` display the precomputed values. Simplification at 18 m for tracts and 35 m for outlines affects drawing only.
+- `analysis/website.py` generates the two bar charts from `quartile_comparisons.csv` and assembles the report from `analysis/report_template.html`. The self-contained HTML figures are also in `visualizations/`. After a text-only edit run `python -m analysis.website`. GitHub Pages publishes `main` from `/docs`.
+- To check the work, install `requirements-dev.txt` and run `python -m unittest discover -s tests -v`. To rebuild the submission after running the analysis use `python -m analysis.package_submission --final`. This creates **Group_29_TrackB_final.zip** with the README, root entry point, all inputs, generated outputs, website, tests, earlier work and a SHA-256 manifest. Credentials, environments and caches are excluded.
+
+## Supporting analysis and earlier deliverables
 
 - [Midterm report](Group_PAIR_midterm.pdf)
 - [Executed analysis notebook](notebooks/midterm_analysis.ipynb)
 - [Early findings](docs/early_results.md)
 - [Reviewer feedback, measured results, and verification](docs/feedback_review.md)
 - [Cleaning counts and validation](docs/cleaning_audit.md)
-- [Submission verification](docs/verification.md)
+- [Historical midterm verification](docs/verification.md)
 - [Data definitions and methodological decisions](docs/data_dictionary.md)
 - [Figures and captions](visualizations/)
 - [Original team proposal](docs/Group_PAIR_proposal.pdf)
 
-## Setup and execution
+## Optional midterm commands
 
 Tested with **Python 3.13.12**. Create an isolated environment from the project root:
 
@@ -62,9 +84,9 @@ python -m analysis.report
 
 The full pipeline and notebook perform the same figure checks automatically. Run the full notebook after finalizing figure changes so its embedded images remain current.
 
-The repository uses relative project paths. The original proposal is preserved. This is a midterm analysis repository; animated maps and GitHub Pages remain final-project work.
+The repository uses relative project paths. The original proposal is preserved. The notebook and PDF document the earlier midterm stage. Use the root entry point above to regenerate the final website.
 
-## Editing the write-up
+## Editing the historical midterm PDF
 
 Edit **`docs/report_source.md`**, save it, then run from the project root:
 
@@ -76,7 +98,7 @@ This compiles `Group_PAIR_midterm.pdf` without rerunning trip processing or over
 
 The compiler checks the three-page limit. If a page is too long, it identifies that page and keeps the previous PDF so you can shorten the text and try again. Tables load the latest processed data, but numbers you write in the narrative remain editable text: check them against the results if you change the data or analysis. `docs/early_results.md` remains a separately generated notebook summary; editing the report does not rewrite notebook commentary.
 
-After checking the PDF, refresh your submission archive:
+For the historical midterm archive only, run
 
 ```bash
 .venv/bin/python -m analysis.package_submission
@@ -110,7 +132,7 @@ The pipeline exports daily and monthly missing-ID rates, missing incomes by boro
 
 To follow one trip through the code, start with `clean_chunk` in `analysis/trips.py`. It retains a valid September departure even if the destination ID is missing. `locate_stations` in `analysis/geography.py` assigns the start station’s most frequently observed location to one tract. `calculate_metrics` in `analysis/metrics.py` credits that tract with a departure. `analysis/feedback.py` then asks how the comparison changes under each restriction. For example, restricting station activity changes both the departure numerator and the station denominator. The original quartile assignments stay fixed.
 
-## Reading the figures
+## Reading the supporting PNG figures
 
 The December 7 revision keeps the baseline and adds a common-sample correlation matrix.
 
@@ -123,11 +145,3 @@ The December 7 revision keeps the baseline and adds a common-sample correlation 
 - **07 — Correlation matrix:** every coefficient uses the same 2,199 eligible tracts with all five measures. Both density measures use TIGER land area. The alternate station rate uses ACS residents.
 
 `visualizations/figure_data.json` records all plotted group summaries, exact cutpoints, sample sizes, daily means, and display-mask checks. `visualizations/verification.json` reconciles these against tract-level observations and published tables. Each PNG includes a takeaway, units, source dates, and a caption; full population definitions also appear in `captions.json`.
-
-## Organization and submission
-
-`analysis/` contains reusable acquisition, cleaning, spatial, statistical, plotting, report, and verification code. `data/raw/` preserves original inputs; `data/processed/` contains regenerated aggregate tables and the projected tract GeoPackage. `notebooks/` contains the executed notebook; `visualizations/` contains all seven PNGs and captions; `docs/` contains the proposal, methods, and editable report text. The report PDF sits at the root as required.
-
-`python -m analysis.package_submission` builds **Group_PAIR_TrackB_midterm.zip**, including raw data and excluding credentials, environments, caches, Git metadata, and the ZIP itself. Files larger than 98 MB are excluded from GitHub. The submission ZIP is a local artifact and is not committed. Upload that ZIP to Gradescope for the group; repository creation does not submit to Gradescope.
-
-The report distinguishes completed midterm work from proposed remaining responsibilities. The source code, numerical audits, executed notebook, and original inputs are provided for team and instructor review.
