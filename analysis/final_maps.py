@@ -5,7 +5,7 @@ from pathlib import Path
 import geopandas as gpd
 import numpy as np
 import pandas as pd
-from shapely import get_parts
+from shapely import clip_by_rect, get_parts
 
 from .config import CRS, FIGURES, PROCESSED, SCOPES
 from .visualize import load_display_geography, quartile_labels
@@ -67,6 +67,27 @@ def activity_grid(points, boroughs, counts, totals):
     return grids
 
 
+def add_grid_shorelines(grids, shorelines):
+    """Clip only the drawing, keeping one total and click target per original cell."""
+    city = {tuple(cell["xy"]): cell for cell in grids["NYC"]}
+    for cell in city.values():
+        cell["path"] = ""
+        cell["boroughs"] = []
+    for borough, land in shorelines.items():
+        for cell in grids[borough]:
+            # A cell origin is the NW corner, in exact multiples of 12.5 SVG units.
+            x, y = cell["xy"]
+            west, north = 562000 + 80*x, 4531000 - 80*y
+            shape = clip_by_rect(land, west, north - 1000, west + 1000, north)
+            cell["path"] = path_data(shape)
+            if not cell["path"]:
+                raise ValueError(f"Station cell without visible land in {borough} at {west}, {north}")
+            # Avoid coloring the opposite bank if only this borough has stations.
+            combined = city[(x, y)]
+            combined["path"] += cell["path"]
+            combined["boroughs"].append(borough)
+
+
 def build_maps():
     tracts = gpd.read_file(PROCESSED / "tract_metrics.gpkg").to_crs(CRS)
     land, _ = load_display_geography(tracts)
@@ -85,13 +106,16 @@ def build_maps():
     totals = dict(zip(SCOPES[1:], daily_counts(daily, "borough", SCOPES[1:]), strict=True))
     totals["NYC"] = np.sum(list(totals.values()), axis=0).tolist()
     outlines = []
+    shorelines = {}
     bounds = {}
     for name in SCOPES:
         area = land if name == "NYC" else land[land.borough == name]
         west, south, east, north = area.total_bounds
         bounds[name] = [*project(west, north), round((east-west)/80, 2), round((north-south)/80, 2)]
         if name != "NYC":
-            outlines.append(f'<path d="{path_data(area.geometry.union_all().simplify(35))}"/>')
+            boundary = area.geometry.union_all()
+            shorelines[name] = boundary.simplify(18)
+            outlines.append(f'<path d="{path_data(boundary.simplify(35))}"/>')
     fields = ["stations_per_km2", "income", "no_vehicle_share"]
     shapes, details = [], []
     for i, row in enumerate(land.itertuples()):
@@ -117,6 +141,7 @@ def build_maps():
         config = dict(kind=kind, rows=rows, bounds=bounds, legends=legends, totals=totals)
         if kind == "activity":
             config["grid"] = activity_grid(points, stations.borough, counts, totals)
+            add_grid_shorelines(config["grid"], shorelines)
             config["gridLabels"] = ["0", "1–100", "101–500", "501–1,500", "1,501–3,000", "Over 3,000"]
             # Circle areas are proportional to departures at every zoom level.
             max_count = max(1000, np.max(counts))
@@ -127,7 +152,10 @@ def build_maps():
             row["days"] = values
             if kind == "coverage":
                 row["bands"] = daily_classes[i].tolist()
-        content = template.replace("%%LAND%%", "".join(shapes)).replace("%%OUTLINES%%", "".join(outlines))
+        borders = outlines
+        if kind == "activity":
+            borders = [f'<path d="{path_data(shape)}"/>' for shape in shorelines.values()]
+        content = template.replace("%%LAND%%", "".join(shapes)).replace("%%OUTLINES%%", "".join(borders))
         content = content.replace("%%CONFIG%%", json.dumps(config, separators=(",", ":"), allow_nan=False))
         (FIGURES / f"{kind}.html").write_text(content)
     print(f"Built maps for {len(details):,} tracts and {len(station_rows):,} stations over 30 days.")

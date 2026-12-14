@@ -15,8 +15,12 @@ h1{font-size:19px;line-height:1.22;letter-spacing:-.3px;margin:0}p{margin:0}butt
 .date{flex-wrap:nowrap}input{min-width:45px;flex:1;accent-color:var(--accent)}output{min-width:94px;font-weight:bold}#total{font-size:13px;font-variant-numeric:tabular-nums;color:var(--accent)}[hidden]{display:none!important}
 footer{border-top:1px solid #395468;padding-top:8px}#scale{position:absolute;right:5px;bottom:6px;font-size:11px;text-align:center;border-bottom:2px solid white;padding-bottom:3px}
 @media(max-width:520px){main{padding:12px;gap:8px}h1{font-size:16px}button,select,.controls button{font-size:12px;padding:7px 6px}#key{font-size:11px;gap:4px 7px}#hint{font-size:11px}footer{font-size:11px}#total{font-size:11px}output{min-width:60px;font-size:12px}.bar{gap:5px}#labels text{font-size:20px}}
-#cells rect{vector-effect:non-scaling-stroke;stroke:#102c40;stroke-width:.55;cursor:zoom-in}
-#cells rect.pick{stroke:white;stroke-width:2}
+.grid-view #coast path{stroke:#102c40;stroke-width:1.6;stroke-linejoin:round}
+.grid-view #land path{stroke-width:.14}
+.grid-view #labels text{font-size:19px}
+@media(max-width:520px){.grid-view #labels text{font-size:23px}}
+#cells path{fill-rule:evenodd;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke:#102c4066;stroke-width:.45;cursor:zoom-in}
+#cells path.pick{stroke:white;stroke-width:2}
 #dots circle{fill-opacity:.75;stroke:#ffe2ad;stroke-width:.4;cursor:pointer}
 #readout{font-size:14px}#key{font-size:13px}#total,output{font-size:16px}output{min-width:56px}
 #key span{min-height:17px}#legend{padding-top:3px}
@@ -40,7 +44,7 @@ button,select{min-height:35px}
 <div id="scene">
 <svg id="map" role="group" tabindex="0" aria-label="New York City map. Drag to pan, use plus or minus to zoom and arrow keys to move. Use bracket keys to inspect visible features and Enter to open a grid cell.">
 <defs><pattern id="na" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#243c4d"/><path d="M0 0L5 5" stroke="#a3bac6" stroke-width="1"/></pattern></defs>
-<g id="land">%%LAND%%</g><g id="coast">%%OUTLINES%%</g><g id="cells"></g><g id="dots"></g>
+<g id="land">%%LAND%%</g><g id="cells"></g><g id="coast">%%OUTLINES%%</g><g id="dots"></g>
 <g id="labels"><text x="451" y="114">Bronx</text><text x="195" y="213">Manhattan</text><path d="M240 217L300 234" stroke="white" stroke-width="1.5"/><text x="492" y="320">Queens</text><text x="343" y="410">Brooklyn</text><text x="129" y="523">Staten Island</text></g></svg>
 <div id="zoom"><button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button><button aria-label="Reset map">↺</button></div>
 <p id="hint"></p><div id="scale"></div><div id="readout" role="status" hidden></div>
@@ -95,7 +99,7 @@ function inspect(el){
  if(selected)selected.classList.remove("pick");
  selected=el;el.classList.add("pick");
  const row=rows[el.dataset.i];
- const name=grid?scope()+" · 1 km² cell":row.name;
+ const name=grid?(row.boroughs?.join(" + ")||scope())+" · 1 km² cell":row.name;
  let detail=grid?row.stations+" observed station"+(row.stations===1?"":"s"):
   activity?"Tract "+row.tract:row.eligible?
   row.count+" stations · "+row.density+" per km²<br>Income "+row.income+" · No vehicle "+row.vehicle:"Outside residential sample";
@@ -132,10 +136,10 @@ function renderActivity(day){
  const useGrid=mode===1||(mode===0&&kmPixels()<36);
  if(grid!==useGrid||gridScope!==scope())clearPick();
  grid=useGrid;
+ document.body.classList.toggle("grid-view",grid);
  rows=grid?data.grid[scope()]:data.rows;
  if(gridScope!==scope()){
-  cells.replaceChildren(...data.grid[scope()].map(({xy},i)=>
-    makeMark("rect",{x:xy[0],y:xy[1],width:12.5,height:12.5},i)));
+  cells.replaceChildren(...data.grid[scope()].map(({path},i)=>makeMark("path",{d:path},i)));
   gridScope=scope();
  }
  cells.style.display=grid?"":"none";dots.style.display=grid?"none":"";
@@ -159,7 +163,7 @@ function renderActivity(day){
    return '<span><i style="border-radius:50%;border:0;background:#ffae55;width:'+size+'px;height:'+size+'px"></i>'+number(n)+'</span>';
   }).join("");
  byId("caption").textContent=scope()+" · "+(empty?"No departures were recorded at matched stations.":
-  grid?"Squares include only stations in this area. Unshaded land has no observed station.":
+  grid?"Shading stops at the shoreline. Each cell shows one total, even across a river.":
   "Only stations with departures on the selected day have circles.");
  byId("hint").textContent=empty?"":grid?"Select a cell to see stations":"Select a station · Drag to pan";
 }

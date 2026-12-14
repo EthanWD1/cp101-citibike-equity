@@ -7,8 +7,9 @@ import unittest
 import numpy as np
 import pandas as pd
 from pyproj import Transformer
+from shapely.geometry import box
 
-from analysis.final_maps import activity_grid
+from analysis.final_maps import activity_grid, add_grid_shorelines
 
 from analysis.config import FIGURES, PROCESSED, SCOPES
 
@@ -155,6 +156,39 @@ class FinalSiteTests(unittest.TestCase):
         self.assertEqual(grids["NYC"][0]["stations"], 2)
         self.assertEqual(grids["NYC"][1]["bands"], [0]*6)
         self.assertEqual(grids["Manhattan"][0]["days"], [1]*6)
+
+    def test_grid_excludes_river_and_unserved_bank(self):
+        points = pd.DataFrame({"x": [562120, 562840, 562130], "y": [4500200, 4500200, 4501100]})
+        counts = [[10, 0], [15, 0], [4, 1]]
+        totals = {scope: [0, 0] for scope in SCOPES}
+        totals.update(NYC=[29, 1], Manhattan=[14, 1], Queens=[15, 0])
+        grid = activity_grid(points, ["Manhattan", "Queens", "Manhattan"], counts, totals)
+        # A 200 m channel runs through both cells. Only one cell has stations on both banks.
+        banks = {"Manhattan": box(562000, 4500000, 562400, 4502000),
+                 "Queens": box(562600, 4500000, 563000, 4502000)}
+        add_grid_shorelines(grid, banks)
+        shared, single = grid["NYC"]
+        self.assertEqual(shared["days"], [25, 0])
+        self.assertEqual(shared["boroughs"], ["Manhattan", "Queens"])
+        self.assertEqual(shared["path"], grid["Manhattan"][0]["path"] + grid["Queens"][0]["path"])
+        self.assertEqual(shared["path"].count("M"), 2)
+        self.assertEqual(single["path"], grid["Manhattan"][1]["path"])
+        self.assertEqual(single["boroughs"], ["Manhattan"])
+        for part in shared["path"].split("M")[1:]:
+            xs = [float(pair.split(",")[0]) for pair in part.rstrip("Z").split()]
+            self.assertTrue(max(xs) <= 5 or min(xs) >= 7.5)
+
+    def test_published_grid_has_visible_land_in_every_cell(self):
+        grids = self.points["grid"]
+        pieces = {}
+        for borough in SCOPES[1:]:
+            for cell in grids[borough]:
+                self.assertTrue(cell["path"].startswith("M"))
+                pieces.setdefault(tuple(cell["xy"]), {})[borough] = cell["path"]
+        for cell in grids["NYC"]:
+            parts = pieces[tuple(cell["xy"])]
+            self.assertEqual(cell["boroughs"], list(parts))
+            self.assertEqual(cell["path"], "".join(parts.values()))
 
     def test_density_strips_count_all_unserved_tracts(self):
         records = json.loads((FIGURES / "figure_data.json").read_text())["scatter_panels"]
