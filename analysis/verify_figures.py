@@ -9,11 +9,11 @@ from .config import PROCESSED, FIGURES
 
 
 def verify():
-    data = json.loads((FIGURES / "figure_data.json").read_text())
-    captions = json.loads((FIGURES / "captions.json").read_text())
+    data = json.loads((FIGURES / "figure_data.json").read_text(encoding="utf-8"))
+    captions = json.loads((FIGURES / "captions.json").read_text(encoding="utf-8"))
     tracts = gpd.read_file(PROCESSED / "tract_metrics.gpkg")
     comparisons = pd.read_csv(PROCESSED / "quartile_comparisons.csv")
-    validation = json.loads((PROCESSED / "validation.json").read_text())
+    validation = json.loads((PROCESSED / "validation.json").read_text(encoding="utf-8"))
     eligible = tracts.loc[tracts.eligible]
     checks = {}
 
@@ -96,7 +96,7 @@ def verify():
     checks = {key:bool(value) for key,value in checks.items()}
     if not all(checks.values()):
         raise AssertionError({key:value for key,value in checks.items() if not value})
-    (FIGURES / "verification.json").write_text(json.dumps(checks,indent=2)+"\n")
+    (FIGURES / "verification.json").write_text(json.dumps(checks,indent=2)+"\n", encoding="utf-8")
     print(f"Passed {len(checks)} figure checks, including all 96 demographic group summaries.")
     return checks
 

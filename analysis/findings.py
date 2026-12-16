@@ -7,7 +7,7 @@ from .report import number
 
 
 def write_findings():
-    validation = json.loads((PROCESSED / "validation.json").read_text())
+    validation = json.loads((PROCESSED / "validation.json").read_text(encoding="utf-8"))
 
     counts = validation["counts"]
 
@@ -17,7 +17,7 @@ def write_findings():
 
     correlations = pd.read_csv(PROCESSED / "spearman_correlations.csv")
 
-    figure_data = json.loads((FIGURES / "figure_data.json").read_text())
+    figure_data = json.loads((FIGURES / "figure_data.json").read_text(encoding="utf-8"))
 
     casual = figure_data["daily"]["categories"]["casual"]
 
@@ -48,7 +48,7 @@ def write_findings():
     findings_md = ("# Early results\n\n" + coverage + "\n\n" + associations + "\n\n" + usage + "\n\n" + limitations + "\n\n"
                    + f"All {len(validation['checks'])} numerical/spatial reconciliation checks passed. NYC station departures total {counts['nyc_station_departures']:,}; "
                    + f"{counts['nonresidential_nyc_departures']:,} occur in tracts excluded from residential comparisons and remain included in daily activity.\n")
-    Path("docs/early_results.md").write_text(findings_md + "\n## Feedback follow-up\n\n" + "\n\n".join(feedback_findings()) + "\n")
+    Path("docs/early_results.md").write_text(findings_md + "\n## Feedback follow-up\n\n" + "\n\n".join(feedback_findings()) + "\n", encoding="utf-8")
 
 
 def feedback_findings():

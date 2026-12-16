@@ -154,7 +154,7 @@ def markdown_blocks(text):
 def generated_table(report, name):
     """Keep numerical tables connected to processed outputs, independently of prose."""
     if name == 'cleaning':
-        counts = json.loads((PROCESSED / 'validation.json').read_text())['counts']
+        counts = json.loads((PROCESSED / 'validation.json').read_text(encoding="utf-8"))['counts']
         ledger = pd.read_csv(PROCESSED / 'cleaning_ledger.csv')
         rows = [['Stage','Before','Affected / excluded','After']]
         for key, label in [('missing_ride_id','Missing ride ID'),('duplicate_ride_id','Duplicate ride ID'),
@@ -184,7 +184,7 @@ def build_report(source=Path('docs/report_source.md'), output=Path('Group_PAIR_m
     source, output = Path(source), Path(output)
     if not source.is_file():
         raise FileNotFoundError(f'Edit {source} to provide the report text before compiling.')
-    blocks = list(markdown_blocks(source.read_text()))
+    blocks = list(markdown_blocks(source.read_text(encoding="utf-8")))
     if sum(kind == 'page' for kind,_ in blocks) != 3 or not blocks or blocks[0][0] != 'page':
         raise ValueError('Keep exactly three # page titles in the Markdown report, starting with a page title.')
     with tempfile.TemporaryDirectory(dir=output.parent) as temporary:

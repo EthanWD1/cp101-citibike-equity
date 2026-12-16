@@ -437,10 +437,10 @@ def create_figures(tracts, stations, daily, comparisons, correlations, geography
     matrix_meta, matrix_records = correlation_chart(tracts)
     figures = [map_meta,income_meta,vehicle_meta,usage_meta,scatter_meta,daily_meta,matrix_meta]
     (FIGURES / "captions.json").write_text(json.dumps({"figures":figures,"positive_density_breaks":cuts,
-                                                     "revision":"2026-12-07"},indent=2)+"\n")
+                                                     "revision":"2026-12-07"},indent=2)+"\n", encoding="utf-8")
     (FIGURES / "figure_data.json").write_text(json.dumps({"map":map_checks,"exact_group_thresholds":thresholds,
         "density_groups":income_records+vehicle_records,"usage_groups":usage_records,
-        "scatter_panels":scatter_records,"daily":daily_records,"matrix":matrix_records},indent=2,allow_nan=False)+"\n")
+        "scatter_panels":scatter_records,"daily":daily_records,"matrix":matrix_records},indent=2,allow_nan=False)+"\n", encoding="utf-8")
     return figures
 
 

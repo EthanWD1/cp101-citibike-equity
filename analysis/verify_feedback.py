@@ -46,7 +46,7 @@ def verify_feedback(land):
     complete = eligible[MATRIX_FIELDS].dropna()
     sample = read("correlation_sample").set_index("GEOID")
     matrix = read("correlation_matrix").set_index("variable")
-    figure = json.loads((FIGURES / "figure_data.json").read_text())["matrix"]
+    figure = json.loads((FIGURES / "figure_data.json").read_text(encoding="utf-8"))["matrix"]
     expected = spearmanr(complete).statistic
     checks["matrix_common_sample_and_every_printed_coefficient"] = (
         sample.index.equals(complete.index) and close(sample, complete) and matrix.tracts.eq(len(complete)).all()
@@ -120,5 +120,5 @@ def verify_feedback(land):
     checks = {key: bool(value) for key, value in checks.items()}
     if not all(checks.values()):
         raise AssertionError([key for key in checks if not checks[key]])
-    (PROCESSED / "feedback_verification.json").write_text(json.dumps(checks, indent=2) + "\n")
+    (PROCESSED / "feedback_verification.json").write_text(json.dumps(checks, indent=2) + "\n", encoding="utf-8")
     return checks

@@ -24,7 +24,7 @@ def package(final=False):
                      "visualizations/activity.html", "visualizations/coverage.html"]:
             if not Path(name).is_file():
                 raise FileNotFoundError(f"Run python main.py first. Missing {name}")
-        if "https://ethanwd1.github.io/cp101-citibike-equity/" not in Path("README.md").read_text():
+        if "https://ethanwd1.github.io/cp101-citibike-equity/" not in Path("README.md").read_text(encoding="utf-8"):
             raise ValueError("Missing final report link")
     for directory in DIRECTORIES:
         files.extend(p for p in Path(directory).rglob("*") if p.is_file()
@@ -36,7 +36,7 @@ def package(final=False):
             raise FileNotFoundError(path)
     required = [Path("notebooks/midterm_analysis.ipynb"), *[Path("data/raw") / name for name in SOURCES]]
     assert all(p in files for p in required)
-    notebook = json.loads(required[0].read_text())
+    notebook = json.loads(required[0].read_text(encoding="utf-8"))
     assert all(cell.get("execution_count") is not None for cell in notebook["cells"] if cell["cell_type"] == "code"), "Execute the notebook before packaging"
     assert not any(output.get("output_type") == "error" for cell in notebook["cells"] for output in cell.get("outputs", []))
     manifest = {"built_at_utc": datetime.now(timezone.utc).isoformat(),

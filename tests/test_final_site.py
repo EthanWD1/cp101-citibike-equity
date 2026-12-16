@@ -16,8 +16,8 @@ from analysis.config import FIGURES, PROCESSED, SCOPES
 
 
 def read_map(name):
-    source = (FIGURES / name).read_text()
-    assert source == (Path("docs") / name).read_text()
+    source = (FIGURES / name).read_text(encoding="utf-8")
+    assert source == (Path("docs") / name).read_text(encoding="utf-8")
     return json.loads(source.split("const data=", 1)[1].split(";\n", 1)[0])
 
 
@@ -30,7 +30,7 @@ class FinalSiteTests(unittest.TestCase):
                                 dtype={"station_id": str, "GEOID": str}).dropna(subset=["GEOID"])
 
     def test_map_links_track_published_files(self):
-        report = Path("docs/index.html").read_text()
+        report = Path("docs/index.html").read_text(encoding="utf-8")
         for name in ("coverage.html", "activity.html"):
             version = sha256((Path("docs") / name).read_bytes()).hexdigest()[:12]
             url = f"{name}?v={version}"
@@ -38,7 +38,7 @@ class FinalSiteTests(unittest.TestCase):
             self.assertIn(f'<a href="{url}"', report)
 
     def test_report_references_and_evidence(self):
-        report = Path("docs/index.html").read_text()
+        report = Path("docs/index.html").read_text(encoding="utf-8")
         self.assertNotIn("%%", report)
         for number in range(1, 6):
             self.assertEqual(report.count(f'id="figure-{number}"'), 1)
@@ -98,14 +98,14 @@ class FinalSiteTests(unittest.TestCase):
                 self.assertEqual(row["classes"][i], -1 if pd.isna(group) else int(group[1:]) - 1)
 
     def test_report_bars(self):
-        page = Path("docs/index.html").read_text()
+        page = Path("docs/index.html").read_text(encoding="utf-8")
         groups = pd.read_csv(PROCESSED / "quartile_comparisons.csv")
         self.assertEqual(page.count("<figure"), 5)
         for variable, file, value, count, limit, fmt in [
             ("income", "usage_by_income", "departures_per_station_median", "served_tracts", 4500, ",.0f"),
             ("no_vehicle_share", "coverage_by_vehicle", "zero_station_pct", "tracts", 100, ".1f"),
         ]:
-            chart = (FIGURES / (file + ".html")).read_text()
+            chart = (FIGURES / (file + ".html")).read_text(encoding="utf-8")
             self.assertIn(re.search(r"<figure.*?</figure>", chart, re.S)[0], page)
             subset = groups[(groups.scope == "NYC") & (groups.variable == variable)].sort_values("quartile")
             expected = [(str(r[count]), f"{100*r[value]/limit:.4f}", format(r[value], fmt))
@@ -118,7 +118,7 @@ class FinalSiteTests(unittest.TestCase):
                                  (subset.tracts - subset.served_tracts).tolist())
                 self.assertEqual(chart.count('class="vrow"'), 4)
                 self.assertIn('<details><summary>Group ranges and tract counts</summary>', chart)
-                thresholds = json.loads((PROCESSED / "validation.json").read_text())["quartile_thresholds"]
+                thresholds = json.loads((PROCESSED / "validation.json").read_text(encoding="utf-8"))["quartile_thresholds"]
                 for cut in thresholds[variable]:
                     self.assertEqual(chart.count(f"{cut:.1%}"), 2)
             else:
@@ -129,8 +129,8 @@ class FinalSiteTests(unittest.TestCase):
             self.assertEqual(actual, expected)
 
     def test_daily_lines_reconcile_to_both_maps(self):
-        chart = (FIGURES / "daily_departures.html").read_text()
-        page = Path("docs/index.html").read_text()
+        chart = (FIGURES / "daily_departures.html").read_text(encoding="utf-8")
+        page = Path("docs/index.html").read_text(encoding="utf-8")
         self.assertIn(re.search(r"<figure.*?</figure>", chart, re.S)[0], page)
         records = json.loads(chart.split("const days=", 1)[1].split(";", 1)[0])
         expected = self.daily.groupby(["date", "member_casual"]).departures.sum().unstack()
@@ -217,7 +217,7 @@ class FinalSiteTests(unittest.TestCase):
             self.assertEqual(cell["path"], "".join(parts.values()))
 
     def test_density_strips_count_all_unserved_tracts(self):
-        records = json.loads((FIGURES / "figure_data.json").read_text())["scatter_panels"]
+        records = json.loads((FIGURES / "figure_data.json").read_text(encoding="utf-8"))["scatter_panels"]
         for row in records:
             self.assertEqual(row["point_tracts"] + sum(row["zero_bins"]), row["correlation_tracts"])
             if row["metric"] == "stations_per_km2":

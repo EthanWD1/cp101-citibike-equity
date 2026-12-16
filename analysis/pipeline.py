@@ -33,14 +33,14 @@ def write_cleaning_notes(ledger, validation):
     lines += [f"- {key}: **{value:,}**" for key, value in validation["counts"].items()]
     lines += ["", "## Validation", ""]
     lines += [f"- {key}: {'PASS' if value else 'FAIL'}" for key, value in validation["checks"].items()]
-    Path("docs/cleaning_audit.md").write_text("\n".join(lines) + "\n")
+    Path("docs/cleaning_audit.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def run(make_report=True, chunk_size=200_000):
     started = time.perf_counter()
     if not RAW.exists():
         raise FileNotFoundError("Run from the project root; first run python -m analysis.download_data")
-    manifest = json.loads((RAW / "sources.json").read_text())
+    manifest = json.loads((RAW / "sources.json").read_text(encoding="utf-8"))
     for name in SOURCES:
         if not (RAW / name).is_file():
             raise FileNotFoundError(f"Missing {RAW / name}; run python -m analysis.download_data")
@@ -88,7 +88,7 @@ def run(make_report=True, chunk_size=200_000):
     write_csv(correlations, "spearman_correlations.csv")
     write_csv(boroughs, "borough_summary.csv")
     write_csv(daily.loc[daily.GEOID.notna()].groupby(["borough", "date", "member_casual"], as_index=False).departures.sum(), "daily_borough_departures.csv")
-    (PROCESSED / "validation.json").write_text(json.dumps(validation, indent=2, allow_nan=False) + "\n")
+    (PROCESSED / "validation.json").write_text(json.dumps(validation, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     write_cleaning_notes(ledger, validation)
     land, water = load_display_geography(tracts)
     tables = feedback_tables(tracts, land, stations, daily, trips["missingness"], trips["window_presence"],

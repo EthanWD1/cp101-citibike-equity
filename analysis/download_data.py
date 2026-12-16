@@ -18,7 +18,7 @@ def checksum(path):
 def download():
     RAW.mkdir(parents=True, exist_ok=True)
     manifest_path = RAW / "sources.json"
-    old = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+    old = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
     manifest = dict(old)
     for name, url in SOURCES.items():
         path = RAW / name
@@ -37,7 +37,7 @@ def download():
             "url": url, "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
             "bytes": path.stat().st_size, "sha256": digest,
         })
-        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         print(f"Verified {name}: {path.stat().st_size:,} bytes", flush=True)
     return manifest
 

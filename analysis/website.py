@@ -87,7 +87,7 @@ def line_chart(daily):
         records.append(dict(date=date.strftime("%a, Sep %d"), member=int(row.member),
                             casual=int(row.casual), total=int(row.sum())))
     casual = summary["categories"]["casual"]
-    template = Path("analysis/daily_template.html").read_text()
+    template = Path("analysis/daily_template.html").read_text(encoding="utf-8")
     return (template.replace("%%PLOT%%", "".join(parts)).replace("%%LABELS%%", "".join(labels))
             .replace("%%DAYS%%", json.dumps(records, separators=(",", ":")))
             .replace("%%WEEKEND%%", f'{casual["weekend_daily_mean"]/1000:.1f}k')
@@ -97,14 +97,14 @@ def line_chart(daily):
 def build_website():
     build_maps()
     SITE.mkdir(exist_ok=True)
-    page = Path("analysis/report_template.html").read_text()
+    page = Path("analysis/report_template.html").read_text(encoding="utf-8")
     for name in ["coverage.html", "activity.html"]:
         shutil.copyfile(FIGURES / name, SITE / name)
         # Refresh both the embed and the standalone link when the map changes.
         version = sha256((SITE / name).read_bytes()).hexdigest()[:12]
         page = page.replace(f'"{name}"', f'"{name}?v={version}"')
     groups = pd.read_csv(PROCESSED / "quartile_comparisons.csv")
-    cuts = json.loads((PROCESSED / "validation.json").read_text())["quartile_thresholds"]
+    cuts = json.loads((PROCESSED / "validation.json").read_text(encoding="utf-8"))["quartile_thresholds"]
     daily = pd.read_csv(PROCESSED / "station_daily_departures.csv", dtype={"GEOID": str})
     for field in ["no_vehicle_share", "income"]:
         page = page.replace("%%" + field + "%%", bar_chart(groups, field, cuts[field]))
@@ -116,8 +116,8 @@ def build_website():
         head = page.split("</head>")[0]
         (FIGURES / f"{name}.html").write_text(
             head + '</head><body><main style="max-width:850px;padding:30px 0">'
-            + figure + "</main></body></html>\n")
-    (SITE / "index.html").write_text(page)
+            + figure + "</main></body></html>\n", encoding="utf-8", newline="\n")
+    (SITE / "index.html").write_text(page, encoding="utf-8", newline="\n")
     (SITE / ".nojekyll").touch()
     print("Published local report to docs/index.html")
 

@@ -95,7 +95,7 @@ def build_maps():
     daily = pd.read_csv(PROCESSED / "station_daily_departures.csv", dtype={"station_id": str, "GEOID": str}).dropna(subset=["GEOID"])
     points = gpd.GeoSeries(gpd.points_from_xy(stations.longitude, stations.latitude), crs=4326).to_crs(CRS)
     density = tracts.loc[tracts.eligible & tracts.observed_stations.gt(0), "stations_per_km2"]
-    thresholds = json.loads((PROCESSED / "validation.json").read_text())["quartile_thresholds"]
+    thresholds = json.loads((PROCESSED / "validation.json").read_text(encoding="utf-8"))["quartile_thresholds"]
     cuts = [[0, *density.quantile([.25, .5, .75])], thresholds["income"], thresholds["no_vehicle_share"]]
     # Use the exact breaks for classification and round only the legend text.
     a, b, c = cuts[0][1:]
@@ -134,7 +134,7 @@ def build_maps():
     station_rows = [dict(name=f"{r.borough} · Station {r.station_id}", borough=r.borough,
                          tract=place[r.GEOID], xy=project(point.x, point.y))
                     for r, point in zip(stations.itertuples(), points)]
-    template = Path("analysis/map_template.html").read_text()
+    template = Path("analysis/map_template.html").read_text(encoding="utf-8")
     for kind, rows, key, ids in [("coverage", details, "GEOID", land.GEOID),
                                  ("activity", station_rows, "station_id", stations.station_id)]:
         counts = daily_counts(daily, key, ids)
@@ -157,7 +157,7 @@ def build_maps():
             borders = [f'<path d="{path_data(shape)}"/>' for shape in shorelines.values()]
         content = template.replace("%%LAND%%", "".join(shapes)).replace("%%OUTLINES%%", "".join(borders))
         content = content.replace("%%CONFIG%%", json.dumps(config, separators=(",", ":"), allow_nan=False))
-        (FIGURES / f"{kind}.html").write_text(content)
+        (FIGURES / f"{kind}.html").write_text(content, encoding="utf-8", newline="\n")
     print(f"Built maps for {len(details):,} tracts and {len(station_rows):,} stations over 30 days.")
 
 

@@ -1,2 +1,5 @@
 *.pdf binary
 *.gpkg binary
+# Preserve raw Census checksums and the published maps' content hashes on Windows.
+data/raw/*.dat -text
+*.html text eol=lf
