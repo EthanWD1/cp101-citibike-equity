@@ -142,7 +142,7 @@ def build_maps():
         if kind == "activity":
             config["grid"] = activity_grid(points, stations.borough, counts, totals)
             add_grid_shorelines(config["grid"], shorelines)
-            config["gridLabels"] = ["0", "1–100", "101–500", "501–1,500", "1,501–3,000", "Over 3,000"]
+            config["gridLabels"] = ["0 starts", "1–100", "101–500", "501–1,500", "1,501–3,000", "Over 3,000"]
             # Circle areas are proportional to departures at every zoom level.
             max_count = max(1000, np.max(counts))
             config["radii"] = (np.sqrt(np.arange(max_count + 1)) * .18).round(5).tolist()

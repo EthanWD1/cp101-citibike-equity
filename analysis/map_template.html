@@ -58,6 +58,7 @@ const data=%%CONFIG%%;
 const byId=id=>document.getElementById(id);
 const activity=data.kind==="activity", map=byId("map"), select=byId("borough"), slider=byId("slider");
 const colors=["#8295a3","#ccf8bf","#63dcba","#1ca2ae","#376ee4"];
+const backgroundLand="#314d60";
 const gridColors=["#94a5b1","#fff3ba","#ffce78","#ff924a","#ef5140","#b21647"];
 const titles=["Station density","Household income","Households without a vehicle","Daily departures"];
 const units=["Observed stations per km² of land","Median household income · 2024 dollars",
@@ -86,7 +87,7 @@ names.forEach((name,i)=>{
 if(activity){
  document.body.classList.add("activity");
  mode=0;
- land.forEach(el=>el.setAttribute("fill","#314d60"));
+ land.forEach(el=>el.setAttribute("fill",backgroundLand));
  byId("land").style.pointerEvents="none";
  data.rows.forEach(({xy},i)=>dots.append(makeMark("circle",{cx:xy[0],cy:xy[1]},i)));
 }
@@ -157,7 +158,9 @@ function renderActivity(day){
  });
  byId("units").textContent=empty?"No stations observed this month":
   grid?"Daily departures per 1 km² cell":"Daily departures per station · Circle area shows count";
- byId("key").innerHTML=empty?"":grid?data.gridLabels.map((label,i)=>swatch(gridColors[i],label)).join(""):
+ byId("key").innerHTML=empty?"":grid?
+  data.gridLabels.map((label,i)=>swatch(gridColors[i],label)).join("")+
+  swatch(backgroundLand,scope()==="NYC"?"No station":"No "+scope()+" station"):
   [50,250,1000].map(n=>{
    const size=radius(n)*2;
    return '<span><i style="border-radius:50%;border:0;background:#ffae55;width:'+size+'px;height:'+size+'px"></i>'+number(n)+'</span>';

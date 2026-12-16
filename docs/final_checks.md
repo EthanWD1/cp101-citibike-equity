@@ -17,7 +17,7 @@ The [final report](https://ethanwd1.github.io/cp101-citibike-equity/) follows th
 
 ## Regression checks
 
-- Run `python -m unittest discover -s tests -v` after installing the development dependencies. The 32 tests cover map link versions, daily map frames, shoreline clipping, grid memberships and exact class boundaries, chart values, time series, and the supporting analysis.
+- Run `python -m unittest discover -s tests -v` after installing the development dependencies. The 33 tests cover report references, map link versions, tract color classes, daily map frames, shoreline clipping, grid memberships and exact class boundaries, chart values, time series, and the supporting analysis.
 - Run `python -m analysis.execute_notebook` to refresh the earlier notebook and its seven PNGs offline. Then run `python main.py` for the website. Compare the processed CSVs and GeoPackage attributes and geometries across runs. Elapsed time, file creation timestamps and notebook execution metadata can vary.
 - In a browser, check the five numbered figures at widths of 320, 390, 768, 1024, 1366 and 1440 pixels. Inspect the count tables, axis positions, changing geographic labels, zoom and grid selection, keyboard controls, empty Staten Island view and all 30 daily values.
 - After any changes to the report, check references, captions, word count and course requirements again. Rebuild using `python -m analysis.website` and `python -m analysis.package_submission --final`. Check the deployed version against the ZIP before uploading.

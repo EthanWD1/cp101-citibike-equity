@@ -131,7 +131,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 50px;font-size:14px;line-
 </div>
 <figure class="chart" id="figure-2"><span class="num">Figure 2 · NYC, September 2025</span>%%no_vehicle_share%%
 <figcaption>As car-free share rose, the percentage of tracts without stations fell from 95.5% to 21.9%.</figcaption><p class="source">Citi Bike · ACS 2020–24 · TIGER/Line 2024 · Citywide quartiles, rounded labels</p></figure>
-<p class="after">Even in the highest group, one in five tracts lacked a station. Station density also tracked car-free share (Spearman’s ρ = 0.59).</p>
+<p class="after">Even in the highest group, one in five tracts lacked a station. Station density also tracked car-free share (<a href="https://github.com/EthanWD1/cp101-citibike-equity/blob/main/data/processed/spearman_correlations.csv">Spearman’s ρ = 0.59</a>).</p>
 </section>
 <section class="story" id="usage">
 <div><p>How does population density fit in? Among <a href="https://github.com/EthanWD1/cp101-citibike-equity/blob/main/data/processed/correlation_matrix.csv">2,199 tracts</a> with all five measures, no-vehicle share tracked residents per km² closely (ρ = 0.71). Its correlation with stations per km² was 0.59, compared with 0.55 for stations per 10,000 residents. Smaller land area raises both population and station density for fixed counts. Using residents removes that shared denominator.</p>
@@ -141,7 +141,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 50px;font-size:14px;line-
 <div>
 <figure class="chart income" id="figure-3"><span class="num">Figure 3 · NYC, September 2025</span>%%income%%
 <figcaption>Median departures per station rose across all four income groups, from 496 to 4,068.</figcaption><p class="source">Citi Bike · ACS 2020–24 · TIGER/Line 2024 · Served tracts with income estimates · 2024 dollars, rounded labels</p></figure>
-<p class="follow">Income and activity rose together in Brooklyn (ρ = 0.60) but moved in opposite directions in the Bronx (−0.27). Assuming wealthier people rode more would be an ecological fallacy. A commuter’s pickup near work counts in the office district. Would the gap persist in areas with similar job density?</p>
+<p class="follow"><a href="https://github.com/EthanWD1/cp101-citibike-equity/blob/main/data/processed/spearman_correlations.csv">Income and activity</a> rose together in Brooklyn (ρ = 0.60) but moved in opposite directions in the Bronx (−0.27). Assuming wealthier people rode more would be an ecological fallacy. A commuter’s pickup near work counts in the office district. Would the gap persist in areas with similar job density?</p>
 </div></section>
 <section class="reading" id="activity">
 <div><div class="eyebrow">A month of departures</div>
@@ -150,7 +150,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 50px;font-size:14px;line-
 <figure id="figure-4"><iframe src="activity.html" title="Figure 4. Daily departures by grid cell and station"></iframe>
 <figcaption><div><span class="num">Figure 4</span>Citywide departures peaked on September 26.</div><a href="activity.html" target="_blank" rel="noopener">Open map ↗</a></figcaption></figure>
 <div class="after"><p>NYC recorded 112,308 starts on September 7 and 201,941 on September 26. Counts include 196,150 monthly departures outside residential tracts. Did weather, commuting or bike supply drive the difference? Trips alone can’t tell us.</p>
-<p>Could short-lived stations depress usage? Keeping only stations recorded at either end of a ride in both September 1–7 and 24–30 retained <a href="https://github.com/EthanWD1/cp101-citibike-equity/blob/main/data/processed/window_summary.csv">2,123 of 2,212</a>. Median departures per station across served residential tracts rose from 1,130.5 to 1,161. The income ordering held. This check cannot establish continuous operation.</p></div>
+<p>Could short-lived stations depress usage? Keeping only stations recorded at either end of a ride in both September 1–7 and 24–30 retained <a href="https://github.com/EthanWD1/cp101-citibike-equity/blob/main/data/processed/window_summary.csv">2,123 of 2,212</a>. Median departures per station across served residential tracts rose from 1,130.5 to 1,161. The <a href="https://github.com/EthanWD1/cp101-citibike-equity/blob/main/data/processed/window_usage_groups.csv">income ordering</a> held. This check cannot establish continuous operation.</p></div>
 </section>
 <section id="daily">
 <div class="eyebrow">Rider categories</div>
@@ -172,7 +172,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 50px;font-size:14px;line-
 </div></section>
 <section><div class="prose"><div class="eyebrow">Limitations and future work</div>
 <h2>Who is missing from the records?</h2>
-<p>Using <a href="https://imstat.org/2019/12/15/xl-files-time-travel-and-dark-data/">David Hand’s dark data categories</a>, we distinguished three problems.</p>
+<p>Using <a title="Xiao-Li Meng, XL-Files: Time Travel and Dark Data, IMS Bulletin (2019)" href="https://imstat.org/2019/12/15/xl-files-time-travel-and-dark-data/">David Hand’s dark data categories</a>, we distinguished three problems.</p>
 <p><strong>Known gaps (DD 1).</strong> Missing start IDs undercount local departures. A missing destination ID (12,865 trips) never disqualified a valid departure. Casual riders’ <a href="https://github.com/EthanWD1/cp101-citibike-equity/blob/main/data/processed/endpoint_missing_rates.csv">missing destination rate</a> exceeded members’ every day (0.532% versus 0.176% overall), biasing arrival counts. Missing endpoints can hide rarely used stations.</p>
 <p><strong>Missing what matters (DD 5).</strong> Someone who found no bikes and walked away leaves no trip. Low activity can understate demand. Availability logs and interviews could reveal failed pickups.</p>
 <p><strong>Measurement uncertainty (DD 10).</strong> The ACS spans five years. We excluded <a href="https://github.com/EthanWD1/cp101-citibike-equity/blob/main/data/processed/income_availability.csv">32 missing incomes</a> (DD 1), including 12 in Queens, only from income comparisons. Imputing them could misclassify tracts in either direction. We retained 13 estimates capped at $250,000 as high-income tracts with unknown precision. Removing <a href="https://github.com/EthanWD1/cp101-citibike-equity/blob/main/data/processed/income_sensitivity_correlations.csv">272 tracts</a> with income margins of error above half the estimate shifted the income–density correlation from 0.05 to 0.08.</p>

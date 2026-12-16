@@ -9,7 +9,10 @@ from jupyter_client import KernelManager
 def execute():
     os.environ["CP101_OFFLINE"] = "1"
     os.environ.setdefault("JUPYTER_PLATFORM_DIRS", "1")
-    os.environ.setdefault("IPYTHONDIR", ".cache/ipython")
+    # The kernel starts in notebooks/, one level below the launching process.
+    cache = os.path.abspath(".cache/ipython")
+    os.makedirs(cache, exist_ok=True)
+    os.environ.setdefault("IPYTHONDIR", cache)
     path = "notebooks/midterm_analysis.ipynb"
     notebook = nbformat.read(path, as_version=4)
     manager = KernelManager(kernel_name="python3")

@@ -37,6 +37,20 @@ class FinalSiteTests(unittest.TestCase):
             self.assertIn(f'<iframe src="{url}"', report)
             self.assertIn(f'<a href="{url}"', report)
 
+    def test_report_references_and_evidence(self):
+        report = Path("docs/index.html").read_text()
+        self.assertNotIn("%%", report)
+        for number in range(1, 6):
+            self.assertEqual(report.count(f'id="figure-{number}"'), 1)
+            self.assertIn(f"Figure {number}", report.split(f'id="figure-{number}"')[0])
+        for anchor in re.findall(r'href="#([^"]+)"', report):
+            self.assertIn(f'id="{anchor}"', report)
+        repo = "https://github.com/EthanWD1/cp101-citibike-equity/"
+        for link in re.findall(r'href="([^"]+)"', report):
+            if link.startswith((repo + "blob/main/", repo + "tree/main/")):
+                target = link.split("/main/", 1)[1].split("#", 1)[0]
+                self.assertTrue(Path(target).exists(), link)
+
     def test_frames_by_station_and_tract(self):
         for config, key in [(self.tracts, "GEOID"), (self.points, "station_id")]:
             pivot = self.daily.pivot_table(index=key, columns="date", values="departures",
@@ -68,6 +82,9 @@ class FinalSiteTests(unittest.TestCase):
         rows = self.tracts["rows"]
         table = pd.read_csv(PROCESSED / "tract_metrics.csv", dtype={"GEOID": str}).set_index("GEOID")
         self.assertEqual(set(table.index), {r["geoid"] for r in rows})
+        positive = table.loc[table.eligible & (table.observed_stations > 0), "stations_per_km2"]
+        # Recreate the map's four positive density classes independently of the SVG.
+        groups = pd.qcut(positive, 4, labels=False) + 1
         for row in rows:
             tract = table.loc[row["geoid"]]
             self.assertEqual(row["eligible"], tract.eligible)
@@ -75,7 +92,7 @@ class FinalSiteTests(unittest.TestCase):
             if not row["eligible"]:
                 self.assertEqual(row["classes"], [-1] * 3)
                 continue
-            self.assertEqual(row["classes"][0] == 0, tract.observed_stations == 0)
+            self.assertEqual(row["classes"][0], groups.get(row["geoid"], 0))
             for i, field in enumerate(["income_quartile", "no_vehicle_quartile"], 1):
                 group = tract[field]
                 self.assertEqual(row["classes"][i], -1 if pd.isna(group) else int(group[1:]) - 1)
